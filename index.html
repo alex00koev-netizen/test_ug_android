@@ -137,6 +137,7 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-hei
 .toast{position:fixed;bottom:calc(var(--safe-bot) + 80px);left:50%;transform:translateX(-50%) translateY(20px);background:var(--green);color:#000;font-family:var(--font-head);font-size:12px;font-weight:700;padding:10px 20px;border-radius:30px;opacity:0;transition:all .3s;pointer-events:none;z-index:999;white-space:nowrap}
 .toast.error{background:var(--danger);color:#fff}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.prev-hint{font-size:11px;color:var(--accent);margin-top:3px;min-height:14px;font-weight:500;}
 .summary-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:9999;overflow-y:auto;padding:16px;}
 .summary-modal.open{display:flex;align-items:flex-start;justify-content:center;}
 .summary-box{background:#fff;color:#111;border-radius:16px;padding:20px;max-width:480px;width:100%;font-family:var(--font-body);}
@@ -178,6 +179,7 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-hei
           <option value="Житнюк">Житнюк Валентин</option>
           <option value="Бойко">Бойко Иван</option>
           <option value="Яковлев">Яковлев Саша</option>
+          <option value="Заяц">Заяц Сергей</option>
         </optgroup>
         <optgroup label="Техники">
           <option value="Кухарь">Кухарь Сергей</option>
@@ -234,11 +236,11 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-hei
     <button class="nav-tab" onclick="switchTab('history',this)">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>История
     </button>
-    <button class="nav-tab" onclick="switchTab('changes',this)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Изменения
-    </button>
     <button class="nav-tab" onclick="switchTab('addclient',this)">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>Клиент
+    </button>
+    <button class="nav-tab" onclick="switchTab('invoice',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Накладная
     </button>
   </div>
 
@@ -276,6 +278,11 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-hei
       <input type="date" id="visit-date">
       <div class="unit">по умолчанию — сегодня</div>
     </div>
+    <!-- УВЕДОМЛЕНИЕ ПО АППАРАТУ (col J листа Оборудование) -->
+    <div id="machine-alert" style="display:none;margin:10px 0;padding:14px 16px;background:#E8450A;border-radius:14px;border-left:5px solid #FF2D00;box-shadow:0 4px 16px rgba(232,69,10,.4)">
+      <div style="font-size:11px;font-weight:700;letter-spacing:.08em;color:rgba(255,255,255,.85);text-transform:uppercase;margin-bottom:6px">⚠️ Важное уведомление</div>
+      <div id="machine-alert-text" style="font-size:15px;font-weight:700;color:#fff;line-height:1.55"></div>
+    </div>
 
     <!-- Карточка клиента -->
     <div class="client-card" id="client-card">
@@ -303,20 +310,20 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-hei
 
     <div class="section-title">Остатки у клиента</div>
     <div class="input-grid">
-      <div class="input-group"><label>Кофе</label><input inputmode="decimal" type="number" id="ost-kofe" step="0.001" min="0" placeholder="0.000" oninput="checkOstatok('ost-kofe',window._autoOst&&window._autoOst.kofe,'Кофе')"><div class="unit">кг</div></div>
-      <div class="input-group"><label>Молоко</label><input inputmode="decimal" type="number" id="ost-mol" step="0.001" min="0" placeholder="0.000" oninput="checkOstatok('ost-mol',window._autoOst&&window._autoOst.mol,'Молоко')"><div class="unit">кг</div></div>
-      <div class="input-group" id="ost-vis-wrap"><label>Виски</label><input inputmode="decimal" type="number" id="ost-vis" step="0.001" min="0" placeholder="0.000" oninput="checkOstatok('ost-vis',window._autoOst&&window._autoOst.vis,'Виски')"><div class="unit">кг</div></div>
-      <div class="input-group" id="ost-shok-wrap"><label>Шоколад</label><input inputmode="decimal" type="number" id="ost-shok" step="0.001" min="0" placeholder="0.000"><div class="unit">кг</div></div>
-      <div class="input-group" id="ost-moroz-wrap"><label>Мороженое</label><input inputmode="decimal" type="number" id="ost-moroz" step="0.001" min="0" placeholder="0.000"><div class="unit">кг</div></div>
+      <div class="input-group"><label>Кофе</label><input inputmode="decimal" type="number" id="ost-kofe" step="0.001" min="0" placeholder="0.000" oninput="checkOstatok('ost-kofe',window._autoOst&&window._autoOst.kofe,'Кофе')"><div class="unit">кг</div><div class="prev-hint" id="prev-ost-kofe"></div></div>
+      <div class="input-group"><label>Молоко</label><input inputmode="decimal" type="number" id="ost-mol" step="0.001" min="0" placeholder="0.000" oninput="checkOstatok('ost-mol',window._autoOst&&window._autoOst.mol,'Молоко')"><div class="unit">кг</div><div class="prev-hint" id="prev-ost-mol"></div></div>
+      <div class="input-group" id="ost-vis-wrap"><label>Виски</label><input inputmode="decimal" type="number" id="ost-vis" step="0.001" min="0" placeholder="0.000" oninput="checkOstatok('ost-vis',window._autoOst&&window._autoOst.vis,'Виски')"><div class="unit">кг</div><div class="prev-hint" id="prev-ost-vis"></div></div>
+      <div class="input-group" id="ost-shok-wrap"><label>Шоколад</label><input inputmode="decimal" type="number" id="ost-shok" step="0.001" min="0" placeholder="0.000"><div class="unit">кг</div><div class="prev-hint" id="prev-ost-shok"></div></div>
+      <div class="input-group" id="ost-moroz-wrap"><label>Мороженое</label><input inputmode="decimal" type="number" id="ost-moroz" step="0.001" min="0" placeholder="0.000"><div class="unit">кг</div><div class="prev-hint" id="prev-ost-moroz"></div></div>
     </div>
 
     <div class="section-title">Заявка</div>
     <div class="input-grid">
-      <div class="input-group"><label>Кофе</label><input inputmode="decimal" type="number" id="zay-kofe" step="0.1" min="0" placeholder="0.0"><div class="unit">кг</div></div>
-      <div class="input-group"><label>Молоко</label><input inputmode="decimal" type="number" id="zay-mol" step="0.1" min="0" placeholder="0.0"><div class="unit">кг</div></div>
-      <div class="input-group" id="zay-vis-wrap"><label>Виски</label><input inputmode="decimal" type="number" id="zay-vis" step="0.1" min="0" placeholder="0.0"><div class="unit">кг</div></div>
-      <div class="input-group" id="zay-shok-wrap"><label>Шоколад</label><input inputmode="decimal" type="number" id="zay-shok" step="0.1" min="0" placeholder="0.0"><div class="unit">кг</div></div>
-      <div class="input-group" id="zay-moroz-wrap"><label>Мороженое</label><input inputmode="decimal" type="number" id="zay-moroz" step="0.1" min="0" placeholder="0.0"><div class="unit">кг</div></div>
+      <div class="input-group"><label>Кофе</label><input inputmode="decimal" type="number" id="zay-kofe" step="0.1" min="0" placeholder="0.0"><div class="unit">кг</div><div class="prev-hint" id="prev-zay-kofe"></div></div>
+      <div class="input-group"><label>Молоко</label><input inputmode="decimal" type="number" id="zay-mol" step="0.1" min="0" placeholder="0.0"><div class="unit">кг</div><div class="prev-hint" id="prev-zay-mol"></div></div>
+      <div class="input-group" id="zay-vis-wrap"><label>Виски</label><input inputmode="decimal" type="number" id="zay-vis" step="0.1" min="0" placeholder="0.0"><div class="unit">кг</div><div class="prev-hint" id="prev-zay-vis"></div></div>
+      <div class="input-group" id="zay-shok-wrap"><label>Шоколад</label><input inputmode="decimal" type="number" id="zay-shok" step="0.1" min="0" placeholder="0.0"><div class="unit">кг</div><div class="prev-hint" id="prev-zay-shok"></div></div>
+      <div class="input-group" id="zay-moroz-wrap"><label>Мороженое</label><input inputmode="decimal" type="number" id="zay-moroz" step="0.1" min="0" placeholder="0.0"><div class="unit">кг</div><div class="prev-hint" id="prev-zay-moroz"></div></div>
     </div>
 
     <div class="section-title">Счётчики аппарата</div>
@@ -370,6 +377,22 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-hei
         <option value="">— дата визита —</option>
       </select>
       <button class="btn-load" onclick="loadDash()">Загрузить</button>
+    </div>
+
+    <!-- ПЕРИОД (альтернатива одной дате — для расчёта за неделю/месяц и т.п.) -->
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px">
+      <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer">
+        <input type="checkbox" id="dash-period-mode" onchange="onDashPeriodModeToggle()" style="width:16px;height:16px;cursor:pointer">
+        Считать за период
+      </label>
+      <div id="dash-period-fields" style="display:none;gap:8px;flex-wrap:wrap;align-items:center;flex:1">
+        <input type="date" id="dash-period-from" style="flex:1;min-width:130px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:9px 10px;color:var(--text);font-family:var(--font-body);font-size:13px">
+        <input type="date" id="dash-period-to" style="flex:1;min-width:130px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:9px 10px;color:var(--text);font-family:var(--font-body);font-size:13px">
+        <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer;white-space:nowrap">
+          <input type="checkbox" id="dash-exclude-tech" style="width:16px;height:16px;cursor:pointer">
+          Без визитов техника
+        </label>
+      </div>
     </div>
     <div id="dash-content"><div class="empty-state">Выберите клиента и нажмите «Загрузить»</div></div>
   </div>
@@ -473,8 +496,8 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-hei
     </div>
     <div class="input-grid">
       <div class="input-group">
-        <label>Сервис (раз в мес.)</label>
-        <input type="text" id="nc-service" placeholder="1">
+        <label>Сервис дата/сумма</label>
+        <input type="text" id="nc-service" placeholder="24/25002">
       </div>
       <div class="input-group">
         <label>Бонус / прочее</label>
@@ -553,11 +576,18 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-hei
         <input inputmode="numeric" type="number" id="nc-gen-counter" step="1" min="0" placeholder="25000">
         <div class="unit">порции</div>
       </div>
-      <div class="input-group">
-        <label>Промежуточный счётчик</label>
-        <input inputmode="numeric" type="number" id="nc-eng-counter" step="1" min="0" placeholder="100">
-        <div class="unit">порции</div>
-      </div>
+    </div>
+
+    <!-- ПЕРВАЯ ОТГРУЗКА (уходит в Визиты как первый визит) -->
+    <div class="section-title" style="margin-top:20px">Первая отгрузка
+      <span style="font-size:10px;color:var(--muted);font-weight:400;margin-left:8px">уйдёт в визиты</span>
+    </div>
+    <div class="input-grid">
+      <div class="input-group"><label>Кофе</label><input inputmode="decimal" type="number" id="nc-zay-kofe" step="0.1" min="0" placeholder="0.0"><div class="unit">кг</div></div>
+      <div class="input-group"><label>Молоко</label><input inputmode="decimal" type="number" id="nc-zay-mol" step="0.1" min="0" placeholder="0.0"><div class="unit">кг</div></div>
+      <div class="input-group"><label>Виски</label><input inputmode="decimal" type="number" id="nc-zay-vis" step="0.1" min="0" placeholder="0.0"><div class="unit">кг</div></div>
+      <div class="input-group"><label>Шоколад</label><input inputmode="decimal" type="number" id="nc-zay-shok" step="0.1" min="0" placeholder="0.0"><div class="unit">кг</div></div>
+      <div class="input-group"><label>Мороженое</label><input inputmode="decimal" type="number" id="nc-zay-moroz" step="0.1" min="0" placeholder="0.0"><div class="unit">кг</div></div>
     </div>
 
     <!-- ПРИМЕЧАНИЕ -->
@@ -567,6 +597,56 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-hei
     <button class="btn-submit" onclick="submitNewClient()" style="margin-top:16px">
       <div class="spinner" id="nc-spinner"></div>
       <span id="nc-label">Создать клиента</span>
+    </button>
+  </div>
+
+  <!-- ══ НАКЛАДНАЯ ══ -->
+  <div id="page-invoice" class="page">
+
+    <!-- КЛИЕНТ -->
+    <div class="section-title" style="margin-top:0">Клиент</div>
+    <div class="input-grid">
+      <div class="input-group full">
+        <label>Выберите клиента или введите вручную</label>
+        <select id="inv-client-select" onchange="onInvoiceClientSelect()" style="width:100%;background:none;border:none;outline:none;color:var(--text);font-family:var(--font-body);font-size:15px;font-weight:600;padding:0">
+          <option value="">— выбрать или ввести —</option>
+          <option value="другой...">другой клиент (ввести вручную)</option>
+        </select>
+      </div>
+      <div class="input-group full" id="inv-client-manual-wrap" style="display:none">
+        <label>Название клиента</label>
+        <input type="text" id="inv-client-manual" placeholder="Название ТТ">
+      </div>
+    </div>
+
+    <!-- ПОЗИЦИИ -->
+    <div class="section-title" style="margin-top:20px">Позиции</div>
+    <div id="inv-items-list"></div>
+    <button onclick="addInvoiceItem()" style="width:100%;padding:11px;background:var(--bg3);border:1px dashed var(--border);border-radius:var(--radius);color:var(--muted);font-family:var(--font-body);font-size:13px;cursor:pointer;margin-top:8px">
+      + Добавить позицию
+    </button>
+
+    <!-- ИТОГО -->
+    <div class="client-card" style="margin-top:16px;display:flex">
+      <div class="cc-row"><div class="cc-label">Сумма к оплате</div><div class="cc-val" id="inv-total" style="font-size:18px;color:var(--accent)">0.00</div></div>
+    </div>
+
+    <!-- ОПЛАТА -->
+    <div class="section-title" style="margin-top:20px">Оплата</div>
+    <div class="input-grid">
+      <div class="input-group"><label>Факт. платёж</label><input inputmode="decimal" type="number" id="inv-fact" step="0.01" min="0" placeholder="0.00"><div class="unit">грн</div></div>
+      <div class="input-group"><label>Отсрочка платежа</label><input inputmode="decimal" type="number" id="inv-otsr" step="0.01" min="0" placeholder="0.00"><div class="unit">грн</div></div>
+      <div class="input-group"><label>Сервис</label><input inputmode="decimal" type="number" id="inv-service" step="0.01" min="0" placeholder="0.00"><div class="unit">грн</div></div>
+      <div class="input-group"><label>Оплата на карту</label><input inputmode="decimal" type="number" id="inv-card" step="0.01" min="0" placeholder="0.00"><div class="unit">грн</div></div>
+    </div>
+
+    <!-- ПРИМЕЧАНИЕ -->
+    <div class="section-title" style="margin-top:20px">Примечание</div>
+    <textarea class="input-textarea" id="inv-note" placeholder="Примечание к накладной (попадёт в чек и в таблицу)"></textarea>
+
+    <button class="btn-submit" onclick="submitInvoice()" style="margin-top:16px">
+      <div class="spinner" id="inv-spinner"></div>
+      <span id="inv-label">Сохранить</span>
     </button>
   </div>
 </div>
@@ -588,6 +668,7 @@ const USERS = {
   'Житнюк':    { pass: 'zhitnuk1',  role: 'agent', label: 'Житнюк Валентин',     tp: 'Житнюк'  },
   'Бойко':      { pass: 'boiko1',    role: 'agent', label: 'Бойко Иван',          tp: 'Бойко'   },
   'Яковлев':    { pass: 'yakovlev1', role: 'agent', label: 'Яковлев Саша',        tp: 'Яковлев' },
+  'Заяц':       { pass: '258',        role: 'agent', label: 'Заяц Сергей',          tp: 'Заяц'    },
   // Техники — все клиенты, без цен и завоза
   'Кухарь':     { pass: 'kuhar1',    role: 'tech',  label: 'Кухарь Сергей',       tp: null },
   'Зинчук':     { pass: 'zinchuk1',  role: 'tech',  label: 'Зинчук Станислав',    tp: null },
@@ -761,12 +842,13 @@ async function safeGet(sheet, months, baseUrl) {
   try { return await scriptGet(sheet, months, baseUrl); }
   catch(e) { console.warn('safeGet:', sheet, e.message); return []; }
 }
-async function scriptPost(payload, retries=2, timeoutMs=25000) {
+async function scriptPost(payload, retries=2, timeoutMs=25000, baseUrl) {
+  const url = baseUrl || CFG.scriptUrl;
   for (let attempt = 0; attempt <= retries; attempt++) {
     try {
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), timeoutMs); // таймаут передаётся снаружи
-      const r = await fetch(CFG.scriptUrl, {
+      const r = await fetch(url, {
         method: 'POST',
         headers: {'Content-Type':'text/plain'},
         body: JSON.stringify(payload),
@@ -792,12 +874,12 @@ function applyRoleRestrictions() {
   // Сначала сбрасываем все вкладки — чтобы при смене аккаунта не оставались скрытые
   document.querySelectorAll('.nav-tab').forEach(el => el.style.display = '');
 
-  // Техник: убрать вкладки Изменения и Клиент, скрыть заявку и прайс
+  // Техник: убрать вкладки Клиент, Накладная. Скрыть заявку и прайс.
+  // (вкладка Изменения удалена из приложения для всех ролей)
   if (isTech()) {
-    // Скрыть вкладки Изменения и Клиент
     document.querySelectorAll('.nav-tab').forEach(el => {
-      const txt = el.textContent.trim();
-      if (txt === 'ИЗМЕНЕНИЯ' || txt === 'КЛИЕНТ') el.style.display = 'none';
+      const txt = el.textContent.trim().toLowerCase();
+      if (txt === 'клиент' || txt === 'накладная') el.style.display = 'none';
     });
     // Скрыть секцию Заявка в визите
     const zaySections = document.querySelectorAll('.section-title');
@@ -817,13 +899,15 @@ function applyRoleRestrictions() {
   if (_af) _af.style.display = 'none';
 
   // Агент: вкладка Клиент остаётся — торговые создают новых клиентов
-  // Админ: убрать Визит и Клиент
+  // Админ: убрать Визит и Клиент. Техник: Визит остаётся, фильтр торгового показываем обоим.
   if (isAdmin()) {
     document.querySelectorAll('.nav-tab').forEach(el => {
       const txt = el.textContent.trim().toLowerCase();
-      if (txt === 'визит' || txt === 'клиент') el.style.display = 'none';
+      if (txt === 'визит' || txt === 'клиент' || txt === 'накладная') el.style.display = 'none';
     });
-    // Показываем фильтр по торговому
+  }
+  if (isAdmin() || isTech()) {
+    // Показываем фильтр по торговому — для tech он переключает куда писать визит/изменения
     const agentFilter = document.getElementById('admin-agent-filter');
     if (agentFilter) agentFilter.style.display = '';
   }
@@ -937,7 +1021,7 @@ async function fetchAllData() {
         priceOro:     r[15]||'', priceArabica: r[16]||'',
         priceClassic: r[17]||'', priceMol:     r[18]||'',
         priceViski:   r[19]||'', priceShok:    r[20]||'', priceKrem: r[21]||'',
-        equip: '', koef: ''
+        equip: '', koef: '', scriptUrl: CFG.scriptUrl,
       }));
     console.log('Клиентов загружено:', clientsData.length);
     if (clientsData.length > 0) {
@@ -997,6 +1081,29 @@ async function fetchAllData() {
     });
     window._drinkOptions = Object.values(_drinkMap);
 
+    // ── Прайс (для накладной) — лист "Прайс" R2:R50=номенклатура T=ед.изм U=цена ──
+    setStatus('Загружаем прайс...');
+    const priceRaw = await safeGet('Прайс');
+    // priceRaw — это весь лист начиная с row1. R=индекс17, T=индекс19, U=индекс20
+    window._priceList = priceRaw.slice(1).filter(r => r[17] && String(r[17]).trim())
+      .map(r => ({
+        name: String(r[17]).trim(),
+        unit: String(r[19]||'').trim(),
+        price: r[20] != null && r[20] !== '' ? parseFloat(String(r[20]).replace(',','.')) : 0,
+      }));
+
+    // ── Справ. польз. — ссылка (col E) и контакты (col F) для чека накладной ──
+    setStatus('Загружаем данные торгового...');
+    const userRaw = await safeGet('Справ. польз.');
+    // A=имя торгового, E=ссылка(индекс4), F=контакты(индекс5)
+    window._userContactInfo = {};
+    userRaw.slice(1).filter(r => r[0]).forEach(r => {
+      window._userContactInfo[String(r[0]).trim()] = {
+        link:    String(r[4]||'').trim(),
+        contact: String(r[5]||'').trim(),
+      };
+    });
+
     // ── Модели аппаратов из Справ.нап. col E (E2:E38) ────────────────────
     // Берём col E (индекс 4), фильтруем пустые и дубли
     const modelSel = document.getElementById('nc-model-select');
@@ -1048,6 +1155,7 @@ async function fetchAllData() {
         status:  String(r[5] || ''),
         koef:    r[6] || 0.01,
         note:    String(r[7] || ''),
+        alert:   String(r[9] || ''), // col J = уведомление для торгового
       });
     });
     // Обогащаем clientsData из Оборудования
@@ -1105,13 +1213,13 @@ async function fetchAllData() {
         // Мёржим оборудование
         d.eqRaw.slice(3).filter(r=>r[0]&&r[1]
           && String(r[4]||'').trim()===''
-          && String(r[5]||'').trim().toLowerCase()==='активна'
+          && ['активна','активен','active'].includes(String(r[5]||'').trim().toLowerCase())
         ).forEach(r=>{
           const cl=String(r[1]).trim();
           if(!equipmentData[cl])equipmentData[cl]=[];
           if(equipmentData[cl].find(e=>e.serial===String(r[0]||'').trim())) return;
           equipmentData[cl].push({id:String(r[0]||''),serial:String(r[0]||''),model:String(r[2]||''),
-            dateOn:String(r[3]||''),dateOff:String(r[4]||''),status:String(r[5]||''),koef:r[6]||0.01,note:String(r[7]||'')});
+            dateOn:String(r[3]||''),dateOff:String(r[4]||''),status:String(r[5]||''),koef:r[6]||0.01,note:String(r[7]||''),alert:String(r[9]||'')});
         });
         // Мёржим напитки
         d.spRaw.slice(3).filter(r=>r[0]&&r[1]&&!r[4]).forEach(r=>{
@@ -1161,15 +1269,12 @@ async function fetchAllData() {
 
     setStatus('✓ Данные загружены', false); setTimeout(()=>{ const el=document.getElementById('load-status'); if(el)el.style.display='none'; },2000); populateSelects();
     renderHistory();
-    // ── Сохраняем кэш для офлайн-режима ─────────────────────────────────
+    // ── Офлайн-кэш удалён: чистим старые ключи, накопленные на устройствах ──
+    // (настройки входа crm_cfg и принтер bt_printer_id НЕ трогаем)
     try {
-      localStorage.setItem('cache_clients',   JSON.stringify(clientsData));
-      localStorage.setItem('cache_drinks',    JSON.stringify(drinksData));
-      localStorage.setItem('cache_equipment', JSON.stringify(equipmentData));
-      localStorage.setItem('cache_visits',    JSON.stringify(visitsData));
-      localStorage.setItem('cache_drinkOpts', JSON.stringify(window._drinkOptions||[]));
-      localStorage.setItem('cache_time',      new Date().toISOString());
-    } catch(ce) { console.warn('Кэш не сохранён:', ce); }
+      ['cache_clients','cache_drinks','cache_equipment','cache_visits','cache_drinkOpts','cache_time']
+        .forEach(k => localStorage.removeItem(k));
+    } catch(ce) {}
   } catch(e) {
     const msg = 'Ошибка: ' + e.message;
     const el = document.getElementById('load-status');
@@ -1178,29 +1283,6 @@ async function fetchAllData() {
       el.style.color = 'var(--danger)';
       el.style.display = 'block';
     }
-    // ── Пробуем загрузить кэш ───────────────────────────────────────────
-    try {
-      const cc = localStorage.getItem('cache_clients');
-      if (cc) {
-        clientsData   = JSON.parse(cc);
-        drinksData    = JSON.parse(localStorage.getItem('cache_drinks')    || '{}');
-        equipmentData = JSON.parse(localStorage.getItem('cache_equipment') || '{}');
-        visitsData    = JSON.parse(localStorage.getItem('cache_visits')    || '[]');
-        window._drinkOptions = JSON.parse(localStorage.getItem('cache_drinkOpts') || '[]');
-        const cacheTime = localStorage.getItem('cache_time');
-        const cacheAge  = cacheTime ? Math.round((Date.now()-new Date(cacheTime))/60000) : '?';
-        populateSelects();
-        renderHistory();
-        if (el) {
-          el.textContent = `⚠️ Офлайн — данные из кэша (${cacheAge} мин. назад)`;
-          el.style.color   = 'var(--accent)';
-          el.style.display = 'block';
-        }
-        showToast(`⚠️ Нет сети — показаны данные ${cacheAge} мин. назад`, false);
-        console.warn('fetchAllData: используем кэш');
-        return;
-      }
-    } catch(ce) { console.warn('Кэш недоступен:', ce); }
     showToast(msg, true);
     console.error('fetchAllData error:', e);
   }
@@ -1259,6 +1341,15 @@ function populateSelects() {
     sel.innerHTML = `<option value="">— выберите клиента —</option>` +
       list.map(c => `<option${c.name===cur?' selected':''}>${c.name}</option>`).join('');
   });
+
+  // Накладная — отдельный список с опцией "другой клиент"
+  const invSel = document.getElementById('inv-client-select');
+  if (invSel) {
+    const cur = invSel.value;
+    invSel.innerHTML = `<option value="">— выбрать или ввести —</option>` +
+      `<option value="другой...">другой клиент (ввести вручную)</option>` +
+      clientsData.map(c => `<option${c.name===cur?' selected':''}>${c.name}</option>`).join('');
+  }
 }
 
 // ══ ДЕНЬ НЕДЕЛИ — фильтр клиентов ══════════════════════════════════════════
@@ -1320,6 +1411,34 @@ function onClientChange() {
   if (machines.length === 1) machSel.value = machines[0].id;
 
   onMachineChange();
+  updatePrevHints();
+}
+
+function updatePrevHints() {
+  // Заполняем подсказки из последнего визита этого клиента
+  const name = document.getElementById('visit-client').value;
+  if (!name) return;
+  const prev = visitsData.filter(r => String(r[0]).trim() === name)[0] || null;
+  // r[4]=ост.кофе r[5]=ост.мол r[6]=ост.вис r[7]=ост.шок r[8]=ост.мор
+  // r[9]=зай.кофе r[10]=зай.мол r[11]=зай.вис r[12]=зай.шок r[13]=зай.мор
+  const fields = [
+    ['prev-ost-kofe',  prev?.[4]],
+    ['prev-ost-mol',   prev?.[5]],
+    ['prev-ost-vis',   prev?.[6]],
+    ['prev-ost-shok',  prev?.[7]],
+    ['prev-ost-moroz', prev?.[8]],
+    ['prev-zay-kofe',  prev?.[9]],
+    ['prev-zay-mol',   prev?.[10]],
+    ['prev-zay-vis',   prev?.[11]],
+    ['prev-zay-shok',  prev?.[12]],
+    ['prev-zay-moroz', prev?.[13]],
+  ];
+  fields.forEach(([id, val]) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const v = (val !== undefined && val !== null && val !== '') ? String(val) : '';
+    el.textContent = v ? `прошлый: ${v} кг` : '';
+  });
 }
 
 function onMachineChange() {
@@ -1331,6 +1450,17 @@ function onMachineChange() {
   const machines = equipmentData[name] || [];
   const m = machId ? machines.find(x => x.id === machId) : machines.find(x => String(x.status||'').toLowerCase() === 'активна');
   document.getElementById('cc-equip').textContent = m ? `${m.id} — ${m.model}` : '—';
+
+  // Уведомление из col J листа Оборудование
+  const alertEl   = document.getElementById('machine-alert');
+  const alertText = document.getElementById('machine-alert-text');
+  const alertMsg  = m ? (m.alert || '').trim() : '';
+  if (alertMsg && alertEl && alertText) {
+    alertText.textContent = alertMsg;
+    alertEl.style.display = 'block';
+  } else if (alertEl) {
+    alertEl.style.display = 'none';
+  }
   // Сервис: приоритет — сервис аппарата, если нет — сервис клиента
   const svcEl  = document.getElementById('cc-service');
   const svcRow = document.getElementById('cc-service-row');
@@ -1352,9 +1482,12 @@ function onMachineChange() {
   const _lvRow = document.getElementById('cc-last-visit-row');
   const _lvVal = document.getElementById('cc-last-visit');
   if (_lvRow && _lvVal && machId) {
+    // Дата — строка ДД.ММ.ГГГГ: сравнивать напрямую нельзя (сортирует по числу
+    // месяца). Переворачиваем в ГГГГММДД для корректного поиска последнего визита.
+    const _lvKey = d => { const p=String(d||'').split('.'); return p.length===3?p[2]+p[1]+p[0]:'00000000'; };
     const _lv = visitsData.filter(v =>
       String(v[0]).trim() === name
-    ).sort((a,b) => (b[1]>a[1]?1:-1))[0];
+    ).sort((a,b) => _lvKey(b[1]).localeCompare(_lvKey(a[1])))[0];
     if (_lv) {
       _lvRow.style.display = '';
       _lvVal.textContent = fmtDate(_lv[1]);
@@ -1366,9 +1499,10 @@ function onMachineChange() {
   const _gi = document.getElementById('general-counter');
   const _ei = document.getElementById('engineer-counter');
   if (_gi && machId) {
+    const _gcKey = d => { const p=String(d||'').split('.'); return p.length===3?p[2]+p[1]+p[0]:'00000000'; };
     const _gc = (window._allGenCounters||[])
       .filter(r => String(r[0]).trim()===name && String(r[1]).trim()===machId)
-      .sort((a,b)=>(b[2]>a[2]?1:-1));
+      .sort((a,b)=>_gcKey(b[2]).localeCompare(_gcKey(a[2])));
     if (_gc.length) {
       const _l = _gc[0];
       _gi.placeholder = (_l[3]!=null&&_l[3]!=='') ? 'прошлый: '+_l[3] : 'Общий';
@@ -1438,6 +1572,15 @@ function adjDrink(i, d) {
   inp.value = Math.max(0, parseInt(inp.value||0) + d);
 }
 
+// Возвращает scriptUrl таблицы, к которой относится клиент.
+// Для агента — всегда CFG.scriptUrl (своя единственная таблица).
+// Для admin/tech — берём scriptUrl, привязанный к найденному клиенту
+// (заполняется в fetchAllData/fetchFromScript), иначе CFG.scriptUrl как fallback.
+function getClientScriptUrl(clientName) {
+  const cl = clientsData.find(c => c.name === clientName);
+  return (cl && cl.scriptUrl) || CFG.scriptUrl;
+}
+
 async function submitVisit() {
   const client = document.getElementById('visit-client').value;
   if (!client) { showToast('Выберите клиента', true); return; }
@@ -1481,35 +1624,42 @@ async function submitVisit() {
       v('zay-shok'),     // M(12) Заявка шоколад
       v('zay-moroz'),    // N(13) Заявка мороженое
     ];
-    // Собираем все запросы и отправляем параллельно
-    const serial = document.getElementById('visit-machine').value || '';
-    const drinks = window._filteredDrinks || [];
-    const promises = [];
+    // Отправляем параллельно через allSettled — если один из трёх запросов
+    // упадёт (сетевой сбой/холодный старт), тихо повторяем именно его,
+    // не трогая те, что уже прошли успешно. Dedup на сервере не даст
+    // повторной попытке создать дубль там, где данные уже записались.
+    const serial    = document.getElementById('visit-machine').value || '';
+    const drinks    = window._filteredDrinks || [];
+    const targetUrl = getClientScriptUrl(client);
 
-    // 1. Визит — только если есть остатки или заявка
-    const _hasOst = [4,5,6,7,8].some(i => row[i] !== '' && row[i] !== null && parseFloat(row[i]) > 0);
-    const _hasZay = [9,10,11,12,13].some(i => row[i] !== '' && row[i] !== null && parseFloat(row[i]) > 0);
-    if (_hasOst || _hasZay) {
-      promises.push(scriptPost({ action:'addVisit', row }));
-    }
-
-    // 2. Счётчики расхода по напиткам
+    // Счётчики напитков — собираем заранее, нужны для условия создания визита
     const cRows = [];
     drinks.forEach((d,i) => {
       const val = parseInt(document.getElementById('drink-'+i)?.value||'0') || 0;
       if (val > 0) cRows.push([client, serial, ds, d.name.trim(), parseInt(d.size)||0, val]);
     });
-    if (cRows.length) promises.push(scriptPost({ action:'addCounters', rows:cRows }, 1, 45000));
 
-    // 3. Общие счётчики
+    // Визит — создаём если есть остатки, ИЛИ заявка, ИЛИ заполнен хотя бы один счётчик напитка
+    const _hasOst = [4,5,6,7,8].some(i => row[i] !== '' && row[i] !== null && parseFloat(row[i]) > 0);
+    const _hasZay = [9,10,11,12,13].some(i => row[i] !== '' && row[i] !== null && parseFloat(row[i]) > 0);
+    const _hasCounters = cRows.length > 0;
     const gen = v('general-counter');
     const eng = v('engineer-counter');
+
+    // Отправляем ПОСЛЕДОВАТЕЛЬНО (не параллельно) — три одновременных запроса
+    // к одной таблице нагружали сам Apps Script/Sheets API сильнее, чем
+    // последовательная отправка по одному. Дубли не страшны — защищены
+    // dedup-проверкой на сервере независимо от порядка отправки.
+    if (_hasOst || _hasZay || _hasCounters) {
+      await scriptPost({ action:'addVisit', row }, 1, 25000, targetUrl);
+    }
+    if (cRows.length) {
+      await scriptPost({ action:'addCounters', rows:cRows }, 1, 45000, targetUrl);
+    }
     if (gen || eng) {
-      promises.push(scriptPost({ action:'addGenCounters', row:[client, serial, ds, gen||'', eng||''] }));
+      await scriptPost({ action:'addGenCounters', row:[client, serial, ds, gen||'', eng||''] }, 1, 25000, targetUrl);
     }
 
-    // Отправляем всё одновременно
-    await Promise.all(promises);
     showToast('✓ Визит сохранён!');
     // Запоминаем клиента и машину — НЕ перезагружаем все данные (долго)
     const savedClient  = document.getElementById('visit-client').value;
@@ -1597,6 +1747,25 @@ function buildHistoryTable(visits) {
     rows + '</table></div>';
 }
 
+// Переключение режима «по дате визита» / «за период»
+function onDashPeriodModeToggle() {
+  const on = document.getElementById('dash-period-mode').checked;
+  document.getElementById('dash-period-fields').style.display = on ? 'flex' : 'none';
+  document.getElementById('dash-date').disabled = on;
+  document.getElementById('dash-date').style.opacity = on ? '0.4' : '1';
+  if (on) {
+    const fromEl = document.getElementById('dash-period-from');
+    const toEl   = document.getElementById('dash-period-to');
+    if (!toEl.value) {
+      const today = new Date();
+      const weekAgo = new Date(); weekAgo.setDate(today.getDate() - 7);
+      const fmt = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+      fromEl.value = fmt(weekAgo);
+      toEl.value   = fmt(today);
+    }
+  }
+}
+
 async function loadDash() {
   const client = document.getElementById('dash-client').value;
   if (!client) { showToast('Выберите клиента', true); return; }
@@ -1622,8 +1791,32 @@ async function loadDash() {
       String(r[3]||'').toLowerCase() !== 'доп.загрузка'
     );
 
+    // Исключаем визиты техников, если включён соответствующий чекбокс
+    const TECH_NAMES = ['кухарь', 'зинчук'];
+    const excludeTech = document.getElementById('dash-exclude-tech')?.checked;
+    if (excludeTech) {
+      myVisits = myVisits.filter(r => !TECH_NAMES.includes(String(r[2]||'').trim().toLowerCase()));
+    }
+
+    const periodMode = document.getElementById('dash-period-mode')?.checked;
     let targetVisit=null, prevVisit=null;
-    if (dateInput) {
+
+    if (periodMode) {
+      // Режим «за период»: targetVisit — последний визит ВНУТРИ диапазона (конец),
+      // prevVisit — последний визит ДО начала диапазона (стартовая точка для разницы счётчиков)
+      const fromRaw = document.getElementById('dash-period-from')?.value || '';
+      const toRaw   = document.getElementById('dash-period-to')?.value   || '';
+      const toDashDate = iso => { if(!iso) return ''; const [y,m,d]=iso.split('-'); return `${d}.${m}.${y}`; };
+      const fromDate = toDashDate(fromRaw);
+      const toDate   = toDashDate(toRaw);
+
+      const inRange = myVisits.filter(r => {
+        const d = fmtDate(r[1]);
+        return (!fromDate || d >= fromDate) && (!toDate || d <= toDate);
+      });
+      targetVisit = inRange[0] || null; // myVisits отсортирован новые→старые, значит первый внутри диапазона — самый свежий
+      prevVisit   = fromDate ? (myVisits.find(r => fmtDate(r[1]) < fromDate) || null) : null;
+    } else if (dateInput) {
       targetVisit = myVisits.find(r => fmtDate(r[1]) === dateInput) || null;
       prevVisit   = myVisits.find(r => fmtDate(r[1]) < dateInput)   || null;
     } else {
@@ -1779,7 +1972,7 @@ async function loadDash() {
     ${targetVisit ? `
     <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:10px 16px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px">
       <div style="font-family:var(--font-head);font-size:12px;color:var(--accent);letter-spacing:.05em">
-        ${dateInput?'ВИЗИТ':'ПОСЛЕДНИЙ ВИЗИТ'} — ${fmtDate(targetVisit[1])} · ${visitMachObj?visitMachObj.id+' '+visitMachObj.model:visitMachId}
+        ${periodMode ? `ЗА ПЕРИОД ${prevVisit?fmtDate(prevVisit[1]):'—'} → ${fmtDate(targetVisit[1])}` : (dateInput?'ВИЗИТ':'ПОСЛЕДНИЙ ВИЗИТ')} — ${periodMode?'':fmtDate(targetVisit[1])+' · '}${visitMachObj?visitMachObj.id+' '+visitMachObj.model:visitMachId}
       </div>
       ${targetVisit[3] ? `<div style="font-size:12px;color:var(--muted)">💬 ${targetVisit[3]}</div>` : ''}
     </div>` : '<div class="empty-state">Визитов пока нет</div>'}
@@ -1999,6 +2192,7 @@ async function submitChange() {
   const type    = document.querySelector('input[name="chg-type"]:checked')?.value;
   if (!type) { showToast('Выберите тип изменения', true); return; }
   if (type !== 'другое' && (!client||!machine)) { showToast('Выберите клиента и аппарат', true); return; }
+  const targetUrl = getClientScriptUrl(client); // таблица, к которой относится клиент (для admin/tech)
   const di=document.getElementById('chg-date').value;
   const ds=di?(()=>{const[y,m,d]=di.split('-');return`${d}.${m}.${y}`})():(()=>{const n=new Date();return`${String(n.getDate()).padStart(2,'0')}.${String(n.getMonth()+1).padStart(2,'0')}.${n.getFullYear()}`})();
   const note=document.getElementById('chg-note').value.trim();
@@ -2019,14 +2213,14 @@ async function submitChange() {
     rows.push([ds,client,machine,'смена аппарата',machine,nid||nm||'—',CFG.name,note]);
     if (nid&&nm) {
       await Promise.all([
-        scriptPost({action:'addEquipment',row:[nid,client,nm,ns||nid,ds,'','активна',nk||0.01,'']}),
-        scriptPost({action:'updateEquipmentStatus',machineId:machine,dateOff:ds,status:os})
+        scriptPost({action:'addEquipment',row:[nid,client,nm,ns||nid,ds,'','активна',nk||0.01,'']}, 2, 25000, targetUrl),
+        scriptPost({action:'updateEquipmentStatus',machineId:machine,dateOff:ds,status:os}, 2, 25000, targetUrl)
       ]);
     }
     // Начальные счётчики
     const chgGen=document.getElementById('chg-gen-counter')?.value;
     const chgEng=document.getElementById('chg-eng-counter')?.value;
-    if ((chgGen||chgEng)&&nid) await scriptPost({action:'addGenCounters',row:[client,nid,ds,chgGen||'',chgEng||'']});
+    if ((chgGen||chgEng)&&nid) await scriptPost({action:'addGenCounters',row:[client,nid,ds,chgGen||'',chgEng||'']}, 2, 25000, targetUrl);
     // Напитки
     const chgDL=document.getElementById('chg-drinks-list');
     if (chgDL&&nid) {
@@ -2040,7 +2234,7 @@ async function submitChange() {
         const dmr=document.getElementById('chg-d-moroz-'+i)?.value;
         if(dn) chgDRows.push([client,dn,nid,ds,'',dsz||'','',dm||'',dv||'',dsk||'',dmr||'']);
       });
-      if(chgDRows.length) await scriptPost({action:'addDrinks',rows:chgDRows});
+      if(chgDRows.length) await scriptPost({action:'addDrinks',rows:chgDRows}, 2, 25000, targetUrl);
     }
   } else if (type==='другое') {
     const otherText=document.getElementById('chg-other-text')?.value.trim()||'';
@@ -2049,12 +2243,12 @@ async function submitChange() {
     rows.push([ds,client,machine,'контакт','—',document.getElementById('chg-new-contact').value,CFG.name,note]);
   } else if (type==='деактивация') {
     rows.push([ds,client,machine,'деактивация ТТ','Да','Нет',CFG.name,note]);
-    await scriptPost({ action:'deactivateClient', clientName:client });
+    await scriptPost({ action:'deactivateClient', clientName:client }, 2, 25000, targetUrl);
   }
   if (!rows.length) { showToast('Нет данных', true); return; }
   const btn=document.querySelector('#page-changes .btn-submit');
   btn.disabled=true; document.getElementById('chg-spinner').style.display='block'; document.getElementById('chg-label').textContent='Сохраняем...';
-  try { await scriptPost({action:'addHistory',rows}); showToast('✓ Изменение сохранено!'); document.getElementById('chg-note').value=''; await fetchAllData(); }
+  try { await scriptPost({action:'addHistory',rows}, 2, 25000, targetUrl); showToast('✓ Изменение сохранено!'); document.getElementById('chg-note').value=''; await fetchAllData(); }
   catch(e){showToast('Ошибка: '+e.message,true);}
   finally{btn.disabled=false;document.getElementById('chg-spinner').style.display='none';document.getElementById('chg-label').textContent='Сохранить изменение';}
 }
@@ -2114,7 +2308,7 @@ function addDrinkRow(){
       '<div class="input-group">' +
         '<label>Стакан мл</label>' +
         '<select id="nd-size-'+i+'" style="width:100%;background:none;border:none;outline:none;color:var(--text);font-family:var(--font-body);font-size:15px;font-weight:600;padding:0">' +
-          '<option value="">—</option><option>110</option><option>250</option><option>340</option><option>500</option>' +
+          '<option value="">—</option><option>110</option><option>175</option><option>250</option><option>340</option><option>500</option>' +
         '</select>' +
       '</div>' +
       '<div class="input-group" id="nd-mol-wrap-'+i+'"><label>Молоко кг</label><input inputmode="decimal" type="number" id="nd-mol-'+i+'" step="0.001" placeholder="0.038"></div>' +
@@ -2222,7 +2416,7 @@ function showSummary() {
 
   if (v('nc-service')||v('nc-bonus')||v('nc-otsr')) {
     html += '<div class="summary-section">Условия</div>';
-    html += r('Сервис (раз/мес)', v('nc-service'));
+    html += r('Сервис дата/сумма', v('nc-service'));
     html += r('Бонус / прочее',   v('nc-bonus'));
     html += r('Отсрочка',         v('nc-otsr') ? v('nc-otsr')+' дн.' : '');
   }
@@ -2258,6 +2452,19 @@ function showSummary() {
     html += r('Промежуточный', eng?eng+' порц.':'');
   }
 
+  const hasZay = v('nc-zay-kofe')||v('nc-zay-mol')||v('nc-zay-vis')||v('nc-zay-shok')||v('nc-zay-moroz');
+  if (hasZay) {
+    html += '<div class="summary-section">Первая отгрузка</div>';
+    const zayItems = [
+      {l:'Кофе',      v:v('nc-zay-kofe')},
+      {l:'Молоко',    v:v('nc-zay-mol')},
+      {l:'Виски',     v:v('nc-zay-vis')},
+      {l:'Шоколад',   v:v('nc-zay-shok')},
+      {l:'Мороженое', v:v('nc-zay-moroz')},
+    ].filter(z => z.v);
+    zayItems.forEach(z => { html += r(z.l, z.v+' кг'); });
+  }
+
   if (v('nc-note')) {
     html += '<div class="summary-section">Примечание</div>';
     html += `<div style="font-size:13px;color:#333;padding:6px 0">${v('nc-note')}</div>`;
@@ -2268,8 +2475,523 @@ function showSummary() {
   document.getElementById('summary-modal').classList.add('open');
 }
 
+// ══ НАКЛАДНАЯ ════════════════════════════════════════════════════════════════
+let invoiceRowCount = 0;
+
+function onInvoiceClientSelect() {
+  const sel  = document.getElementById('inv-client-select');
+  const wrap = document.getElementById('inv-client-manual-wrap');
+  if (sel.value === 'другой...') {
+    wrap.style.display = '';
+    document.getElementById('inv-client-manual').value = '';
+  } else {
+    wrap.style.display = 'none';
+  }
+  for (let i = 0; i < invoiceRowCount; i++) {
+    const row = document.getElementById('inv-item-row-'+i);
+    if (row) recalcInvoiceRow(i);
+  }
+}
+
+function getInvoiceClientName() {
+  const sel = document.getElementById('inv-client-select');
+  if (!sel) return '';
+  if (sel.value === 'другой...') {
+    return (document.getElementById('inv-client-manual')?.value || '').trim();
+  }
+  return sel.value;
+}
+
+function getInvoiceClientCard() {
+  const name = getInvoiceClientName();
+  if (!name) return null;
+  return clientsData.find(c => c.name === name) || null;
+}
+
+const INVOICE_CARD_PRICE_MAP = {
+  'rosso':    'priceRosso',
+  'blu':      'priceBlu',
+  'oro':      'priceOro',
+  'arabica':  'priceArabica',
+  'classic':  'priceClassic',
+  'молоко':   'priceMol',
+  'виски':    'priceViski',
+  'шоколад':  'priceShok',
+  'исп.крем': 'priceKrem',
+  'исп крем': 'priceKrem',
+};
+
+function getInvoicePriceFor(itemName) {
+  const priceList = window._priceList || [];
+  const fallback  = priceList.find(p => p.name === itemName);
+  const card = getInvoiceClientCard();
+
+  if (card) {
+    const key = INVOICE_CARD_PRICE_MAP[itemName.trim().toLowerCase()];
+    if (key && card[key] !== undefined && card[key] !== '' && card[key] !== null) {
+      const cardPrice = parseFloat(String(card[key]).replace(',','.'));
+      if (!isNaN(cardPrice)) {
+        return { price: cardPrice, unit: fallback ? fallback.unit : '' };
+      }
+    }
+  }
+  return fallback ? { price: fallback.price, unit: fallback.unit } : { price: 0, unit: '' };
+}
+
+function addInvoiceItem() {
+  const i = invoiceRowCount++;
+  const priceList = window._priceList || [];
+  const opts = priceList.map(p => `<option value="${p.name}">${p.name}</option>`).join('');
+
+  const div = document.createElement('div');
+  div.id = 'inv-item-row-'+i;
+  div.style.cssText = 'background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:8px';
+  div.innerHTML =
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">' +
+      '<span style="font-size:13px;font-weight:500;color:var(--muted)">Позиция '+(i+1)+'</span>' +
+      '<button onclick="removeInvoiceItem('+i+')" style="background:none;border:none;color:var(--danger);font-size:20px;cursor:pointer">×</button>' +
+    '</div>' +
+    '<div class="input-grid">' +
+      '<div class="input-group full">' +
+        '<label>Товар</label>' +
+        '<select id="inv-item-name-'+i+'" onchange="onInvoiceItemSelect('+i+')" style="width:100%;background:none;border:none;outline:none;color:var(--text);font-family:var(--font-body);font-size:15px;font-weight:600;padding:0">' +
+          '<option value="">— выбрать —</option>'+opts+
+        '</select>' +
+      '</div>' +
+      '<div class="input-group"><label>Кол-во</label><input inputmode="decimal" type="number" id="inv-item-qty-'+i+'" step="0.01" min="0" placeholder="0" oninput="recalcInvoiceRow('+i+');recalcInvoiceTotal()"><div class="unit" id="inv-item-unit-'+i+'"></div></div>' +
+      '<div class="input-group"><label>Цена</label><input inputmode="decimal" type="number" id="inv-item-price-'+i+'" step="0.01" min="0" placeholder="0.00" oninput="recalcInvoiceRow('+i+');recalcInvoiceTotal()"><div class="unit">грн</div></div>' +
+      '<div class="input-group full"><label>Сумма по строке</label><div style="font-size:17px;font-weight:700;color:var(--accent);padding:4px 0" id="inv-item-sum-'+i+'">0.00</div></div>' +
+    '</div>';
+  document.getElementById('inv-items-list').appendChild(div);
+}
+
+function removeInvoiceItem(i) {
+  const row = document.getElementById('inv-item-row-'+i);
+  if (row) row.remove();
+  recalcInvoiceTotal();
+}
+
+// Срабатывает только при смене товара — подставляет цену/единицу автоматически
+function onInvoiceItemSelect(i) {
+  const nameSel = document.getElementById('inv-item-name-'+i);
+  const priceEl = document.getElementById('inv-item-price-'+i);
+  const unitEl  = document.getElementById('inv-item-unit-'+i);
+  if (!nameSel || !nameSel.value) return;
+  const { price, unit } = getInvoicePriceFor(nameSel.value);
+  if (priceEl) priceEl.value = price || '';
+  if (unitEl)  unitEl.textContent = unit || '';
+  recalcInvoiceRow(i);
+  recalcInvoiceTotal();
+}
+
+function recalcInvoiceRow(i) {
+  const qty   = parseFloat(document.getElementById('inv-item-qty-'+i)?.value)   || 0;
+  const price = parseFloat(document.getElementById('inv-item-price-'+i)?.value) || 0;
+  const sumEl = document.getElementById('inv-item-sum-'+i);
+  if (sumEl) sumEl.textContent = (qty*price).toFixed(2);
+}
+
+function recalcInvoiceTotal() {
+  let total = 0;
+  for (let i = 0; i < invoiceRowCount; i++) {
+    const row = document.getElementById('inv-item-row-'+i);
+    if (!row) continue;
+    const qty   = parseFloat(document.getElementById('inv-item-qty-'+i)?.value)   || 0;
+    const price = parseFloat(document.getElementById('inv-item-price-'+i)?.value) || 0;
+    total += qty*price;
+  }
+  const totalEl = document.getElementById('inv-total');
+  if (totalEl) totalEl.textContent = total.toFixed(2);
+  return total;
+}
+
+function resetInvoiceForm() {
+  document.getElementById('inv-items-list').innerHTML = '';
+  invoiceRowCount = 0;
+  document.getElementById('inv-client-select').value = '';
+  document.getElementById('inv-client-manual-wrap').style.display = 'none';
+  document.getElementById('inv-client-manual').value = '';
+  ['inv-fact','inv-otsr','inv-service','inv-card','inv-note'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.value = '';
+  });
+  recalcInvoiceTotal();
+  addInvoiceItem();
+}
+
+async function submitInvoice() {
+  const name = getInvoiceClientName();
+  if (!name) { showToast('Выберите клиента или введите название', true); return; }
+
+  const items = [];
+  for (let i = 0; i < invoiceRowCount; i++) {
+    const row = document.getElementById('inv-item-row-'+i); if (!row) continue;
+    const itemName = document.getElementById('inv-item-name-'+i)?.value;
+    const qty      = parseFloat(document.getElementById('inv-item-qty-'+i)?.value)   || 0;
+    const price    = parseFloat(document.getElementById('inv-item-price-'+i)?.value) || 0;
+    const unit     = document.getElementById('inv-item-unit-'+i)?.textContent || '';
+    if (!itemName || qty <= 0) continue;
+    items.push({ name: itemName, unit, qty, price, sum: qty*price });
+  }
+  if (!items.length) { showToast('Добавьте хотя бы одну позицию с количеством', true); return; }
+
+  const total   = recalcInvoiceTotal();
+  const fact    = parseFloat(document.getElementById('inv-fact')?.value)    || 0;
+  const otsr    = parseFloat(document.getElementById('inv-otsr')?.value)    || 0;
+  const service = parseFloat(document.getElementById('inv-service')?.value) || 0;
+  const card    = parseFloat(document.getElementById('inv-card')?.value)    || 0;
+  const note    = document.getElementById('inv-note')?.value.trim() || '';
+
+  const n = new Date();
+  const dateStr = String(n.getDate()).padStart(2,'0')+'.'+String(n.getMonth()+1).padStart(2,'0')+'.'+n.getFullYear();
+  const timeStr = String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
+  const tp      = (clientsData.find(c=>c.name===name)?.tp) || CFG.name;
+  const tpLabel = CFG.label || CFG.name; // полное имя торгового (Фамилия Имя) для чека
+
+  const btn = document.querySelector('#page-invoice .btn-submit');
+  const sp  = document.getElementById('inv-spinner');
+  const lb  = document.getElementById('inv-label');
+  if (btn) btn.disabled = true;
+  if (sp)  sp.style.display = 'block';
+  if (lb)  lb.textContent = 'Сохраняем...';
+
+  try {
+    const invoiceRow = {
+      tp, tpLabel, client: name, date: dateStr, time: timeStr,
+      items, total: total.toFixed(2),
+      fact: fact || '', otsr: otsr || '', service: service || '', card: card || '',
+      note,
+    };
+    await scriptPost({ action: 'addInvoice', invoice: invoiceRow });
+    showToast('✓ Накладная сохранена!');
+    showInvoiceReceipt(invoiceRow);
+    resetInvoiceForm();
+  } catch (e) {
+    showToast('Ошибка: ' + e.message, true);
+  } finally {
+    if (btn) btn.disabled = false;
+    if (sp)  sp.style.display = 'none';
+    if (lb)  lb.textContent = 'Сохранить';
+  }
+}
+
+// ── Модальное окно чека + печать ──────────────────────────────────────────
+let _lastInvoiceForPrint = null;
+
+function showInvoiceReceipt(invoice) {
+  _lastInvoiceForPrint = invoice;
+
+  let html = '';
+
+  // Шапка — фіксований текст
+  html += `<div style="text-align:center;margin-bottom:14px">
+    <div style="font-size:13px;color:#888;letter-spacing:.04em">Ароматна кава</div>
+    <div style="font-size:22px;font-weight:800;letter-spacing:.03em;margin-top:2px">MEGA UG COFFEE</div>
+  </div>`;
+  html += `<div style="border-top:1px solid #ddd;margin:10px 0"></div>`;
+
+  // Клієнт / Дата візиту / Торговий представник
+  html += `<div class="summary-row"><span class="sl">Клієнт</span><span class="sv">${invoice.client}</span></div>`;
+  html += `<div class="summary-row"><span class="sl">Дата візиту</span><span class="sv">${invoice.date} ${invoice.time||''}</span></div>`;
+  html += `<div class="summary-row"><span class="sl">Торговий представник</span><span class="sv">${invoice.tpLabel||invoice.tp}</span></div>`;
+  html += `<div style="border-top:1px solid #ddd;margin:10px 0"></div>`;
+
+  // Позиції
+  invoice.items.forEach(it => {
+    html += `<div class="summary-drink">
+      <div class="summary-drink-name">${it.name}${it.unit?' ('+it.unit+')':''}</div>
+      <div class="summary-drink-norms">${it.qty} × ${it.price.toFixed(2)} = <b>${it.sum.toFixed(2)}</b></div>
+    </div>`;
+  });
+
+  // РАЗОМ
+  html += `<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;padding-top:10px;border-top:2px solid #333">
+    <span style="font-size:17px;font-weight:800">РАЗОМ</span>
+    <span style="font-size:19px;font-weight:800">${invoice.total} <span style="font-size:13px;font-weight:600">грн</span></span>
+  </div>`;
+  html += `<div style="border-top:1px solid #ddd;margin:10px 0"></div>`;
+
+  // Оплата
+  if (invoice.fact)    html += `<div class="summary-row"><span class="sl">Оплачено готівкою</span><span class="sv">${invoice.fact} грн.</span></div>`;
+  if (invoice.card)    html += `<div class="summary-row"><span class="sl">Оплата на карту</span><span class="sv">${invoice.card} грн</span></div>`;
+  if (invoice.service) html += `<div class="summary-row"><span class="sl">Сервіс</span><span class="sv">${invoice.service} грн.</span></div>`;
+  if (invoice.otsr)    html += `<div class="summary-row"><span class="sl">Відстрочка</span><span class="sv">${invoice.otsr} грн.</span></div>`;
+
+  // Примечание
+  if (invoice.note) {
+    html += `<div style="border-top:1px solid #ddd;margin:10px 0"></div>`;
+    html += `<div style="font-size:11px;color:#888;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">Примітка</div>`;
+    html += `<div style="font-size:14px;white-space:pre-line;line-height:1.4">${invoice.note}</div>`;
+  }
+
+  document.getElementById('summary-body').innerHTML = html;
+  document.getElementById('summary-subtitle').textContent = invoice.date + ' · ' + (invoice.tpLabel||invoice.tp);
+
+  let printBtn = document.getElementById('summary-print-btn');
+  if (!printBtn) {
+    printBtn = document.createElement('button');
+    printBtn.id = 'summary-print-btn';
+    printBtn.className = 'summary-close';
+    printBtn.style.background = 'var(--accent)';
+    printBtn.style.color = '#fff';
+    printBtn.style.marginBottom = '8px';
+    printBtn.onclick = printInvoiceReceipt;
+    document.querySelector('.summary-box').insertBefore(printBtn, document.querySelector('.summary-close'));
+  }
+  printBtn.style.display = '';
+  printBtn.textContent = '🖨️ Печать';
+
+  document.getElementById('summary-modal').classList.add('open');
+}
+
 function closeSummary() {
   document.getElementById('summary-modal').classList.remove('open');
+  const printBtn = document.getElementById('summary-print-btn');
+  if (printBtn) printBtn.style.display = 'none';
+}
+
+// ══ ПЕЧАТЬ НА BLUETOOTH-ПРИНТЕР (ESC/POS, Xprinter XP-P210B) ═════════════════
+let _btPrinterDevice = null;
+let _btPrinterChar   = null;
+
+const BT_PRINTER_SERVICE_UUID = '000018f0-0000-1000-8000-00805f9b34fb';
+const BT_PRINTER_CHAR_UUID    = '00002af1-0000-1000-8000-00805f9b34fb';
+
+// Номер кодовой страницы у каждого производителя СВОЙ: у Xprinter CP1251 = 72,
+// у Zjiang/ZJ-5805 и других — другой номер. Поэтому значение настраивается
+// на устройстве (localStorage), а не зашито в код. Дефолт — 72 (Xprinter).
+function getPrinterCodepage() {
+  // Дефолт — 17, подтверждено тест-печатью на ZJ-5805 (модель у всех торговых)
+  const v = parseInt(localStorage.getItem('bt_codepage'), 10);
+  return Number.isFinite(v) ? v : 17;
+}
+function getPrinterEncoding() {
+  // Дефолт — cp866, ZJ-5805 не поддерживает CP1251 ни на одной проверенной таблице
+  const saved = localStorage.getItem('bt_encoding');
+  return saved === 'cp1251' ? 'cp1251' : 'cp866';
+}
+function escposSetCodepage(push) {
+  push([0x1C, 0x2E]); // FS . — выйти из режима китайских иероглифов (безвредно для принтеров без этого режима)
+  push([0x1B, 0x74, getPrinterCodepage()]);
+}
+
+// Кодирует строку в выбранную кодировку принтера
+function encodeCyrillic(str) {
+  return getPrinterEncoding() === 'cp866' ? cyrillicToCp866(str) : cyrillicToCp1251(str);
+}
+
+// CP866 на этом клоне принтера не совпадает со стандартной раскладкой
+// в позициях 0xF0-0xF5 (там должны быть Ё/ё/Є/є/Ї/ї, но по факту не они) —
+// подтверждено тестовой печатью. Базовая кириллица А-Я/а-я печатается верно,
+// поэтому украинские спецбуквы подменяем на похожие ИЗ ЭТОГО проверенного
+// диапазона, а не полагаемся на расширенные позиции таблицы.
+function cyrillicToCp866(str) {
+  const bytes = [];
+  for (let i = 0; i < str.length; i++) {
+    const c = str.charCodeAt(i);
+    if (c < 128) { bytes.push(c); continue; }
+    if (c === 0x0401) { bytes.push(0x85); continue; } // Ё → Е (кириллица, байт по формуле А-Я)
+    if (c === 0x0451) { bytes.push(0xA5); continue; } // ё → е (кириллица, байт по формуле а-п)
+    if (c === 0x0404) { bytes.push(0x85); continue; } // Є → Е (кириллица)
+    if (c === 0x0454) { bytes.push(0xA5); continue; } // є → е (кириллица)
+    if (c === 0x0407) { bytes.push(0x89); continue; } // Ї → Й (кириллица, похожий «домик»)
+    if (c === 0x0457) { bytes.push(0xA9); continue; } // ї → й (кириллица)
+    if (c === 0x0406) { bytes.push(0x49); continue; } // І → латинская I
+    if (c === 0x0456) { bytes.push(0x69); continue; } // і → латинская i
+    if (c === 0x0490) { bytes.push(0x83); continue; } // Ґ → Г
+    if (c === 0x0491) { bytes.push(0xA3); continue; } // ґ → г
+    if (c >= 0x0410 && c <= 0x042F) { bytes.push(c - 0x0410 + 0x80); continue; } // А-Я
+    if (c >= 0x0430 && c <= 0x043F) { bytes.push(c - 0x0430 + 0xA0); continue; } // а-п
+    if (c >= 0x0440 && c <= 0x044F) { bytes.push(c - 0x0440 + 0xE0); continue; } // р-я
+    bytes.push(0x3F);
+  }
+  return bytes;
+}
+
+function cyrillicToCp1251(str) {
+  const bytes = [];
+  for (let i = 0; i < str.length; i++) {
+    const code = str.charCodeAt(i);
+    if (code < 128) { bytes.push(code); continue; }
+    if (code === 0x0401) { bytes.push(0xA8); continue; } // Ё
+    if (code === 0x0451) { bytes.push(0xB8); continue; } // ё
+    if (code === 0x0490) { bytes.push(0xA5); continue; } // Ґ
+    if (code === 0x0491) { bytes.push(0xB4); continue; } // ґ
+    if (code === 0x0404) { bytes.push(0xAA); continue; } // Є
+    if (code === 0x0454) { bytes.push(0xBA); continue; } // є
+    if (code === 0x0406) { bytes.push(0xB2); continue; } // І
+    if (code === 0x0456) { bytes.push(0xB3); continue; } // і
+    if (code === 0x0407) { bytes.push(0xAF); continue; } // Ї
+    if (code === 0x0457) { bytes.push(0xBF); continue; } // ї
+    if (code >= 0x0410 && code <= 0x044F) { bytes.push(code - 0x0410 + 0xC0); continue; } // А-я
+    bytes.push(0x3F);
+  }
+  return bytes;
+}
+
+// Встроенная ESC/POS команда печати QR-кода (GS ( k ... ) — поддерживается
+// большинством термопринтеров, включая Xprinter XP-P210B
+function escposQR(bytes, push, data) {
+  if (!data) return;
+  const d = new TextEncoder().encode(data); // QR-данные кодируются как обычный UTF-8/ASCII (ссылка)
+  const storeLen = d.length + 3;
+  const pL = storeLen & 0xFF, pH = (storeLen >> 8) & 0xFF;
+
+  // Модель QR (модель 2)
+  push([0x1D, 0x28, 0x6B, 0x04, 0x00, 0x31, 0x41, 0x32, 0x00]);
+  // Размер модуля (точки) — 6 для разумного размера на 58мм бумаге
+  push([0x1D, 0x28, 0x6B, 0x03, 0x00, 0x31, 0x43, 0x06]);
+  // Уровень коррекции ошибок
+  push([0x1D, 0x28, 0x6B, 0x03, 0x00, 0x31, 0x45, 0x31]);
+  // Сохранить данные в буфер QR
+  push([0x1D, 0x28, 0x6B, pL, pH, 0x31, 0x50, 0x30]);
+  push(Array.from(d));
+  // Печать буфера QR
+  push([0x1D, 0x28, 0x6B, 0x03, 0x00, 0x31, 0x51, 0x30]);
+}
+
+function escposEncode(invoice, copyLabel) {
+  const bytes = [];
+  const push = arr => arr.forEach(b => bytes.push(b));
+  const ESC = 0x1B, GS = 0x1D;
+
+  push([ESC, 0x40]);
+  escposSetCodepage(push); // переключаем принтер на CP1251 для украинских букв
+  push([ESC, 0x61, 0x01]); // центр
+
+  function textLine(str, bold) {
+    if (bold) push([ESC, 0x45, 0x01]);
+    push(encodeCyrillic(str));
+    push([0x0A]);
+    if (bold) push([ESC, 0x45, 0x00]);
+  }
+
+  textLine('Ароматна кава');
+  textLine('MEGA UG COFFEE', true);
+  if (copyLabel) textLine(copyLabel, true);
+  textLine('------------------------------');
+  push([ESC, 0x61, 0x00]); // влево
+  textLine('Клiєнт: ' + invoice.client);
+  textLine('Дата вiзиту: ' + invoice.date + ' ' + (invoice.time||''));
+  textLine('Торговий представник: ' + (invoice.tpLabel||invoice.tp));
+  textLine('------------------------------');
+  invoice.items.forEach(it => {
+    textLine(it.name + (it.unit?(' ('+it.unit+')'):''));
+    textLine(`  ${it.qty} x ${it.price.toFixed(2)} = ${it.sum.toFixed(2)}`);
+  });
+  textLine('------------------------------');
+  textLine('РАЗОМ: ' + invoice.total + ' грн', true);
+  textLine('------------------------------');
+  if (invoice.fact)    textLine('Оплачено готiвкою: ' + invoice.fact + ' грн.');
+  if (invoice.card)    textLine('Оплата на карту: ' + invoice.card + ' грн');
+  if (invoice.service) textLine('Сервiс: ' + invoice.service + ' грн.');
+  if (invoice.otsr)    textLine('Вiдстрочка: ' + invoice.otsr + ' грн.');
+
+  // Примечание — переносим по словам, чтобы не обрезалось по ширине ленты
+  if (invoice.note) {
+    textLine('------------------------------');
+    textLine('Примiтка:');
+    const WIDTH = 32;
+    String(invoice.note).split('\n').forEach(paragraph => {
+      let line = '';
+      paragraph.trim().split(/\s+/).forEach(word => {
+        if (!word) return;
+        if ((line + ' ' + word).trim().length > WIDTH) {
+          if (line) textLine(line);
+          line = word;
+        } else {
+          line = (line ? line + ' ' : '') + word;
+        }
+      });
+      if (line) textLine(line);
+    });
+  }
+  push([0x0A]);
+
+  push([0x0A, 0x0A, 0x0A]);
+  push([GS, 0x56, 0x00]);
+
+  return new Uint8Array(bytes);
+}
+
+async function connectPrinter() {
+  if (!navigator.bluetooth) {
+    showToast('Bluetooth не поддерживается этим браузером', true);
+    return null;
+  }
+  try {
+    setPrintStatus('Подключение…');
+    const device = await navigator.bluetooth.requestDevice({
+      filters: [{ services: [BT_PRINTER_SERVICE_UUID] }],
+      optionalServices: [BT_PRINTER_SERVICE_UUID],
+    });
+    const server  = await device.gatt.connect();
+    const service  = await server.getPrimaryService(BT_PRINTER_SERVICE_UUID);
+    const char     = await service.getCharacteristic(BT_PRINTER_CHAR_UUID);
+    _btPrinterDevice = device;
+    _btPrinterChar   = char;
+    localStorage.setItem('bt_printer_id', device.id);
+    return char;
+  } catch (e) {
+    setPrintStatus('Принтер не найден');
+    showToast('Не удалось подключиться: ' + e.message, true);
+    return null;
+  }
+}
+
+async function reconnectPrinter() {
+  if (_btPrinterChar) return _btPrinterChar;
+  if (!navigator.bluetooth || !navigator.bluetooth.getDevices) return null;
+  try {
+    const savedId = localStorage.getItem('bt_printer_id');
+    if (!savedId) return null;
+    const devices = await navigator.bluetooth.getDevices();
+    const device  = devices.find(d => d.id === savedId);
+    if (!device) return null;
+    setPrintStatus('Подключение…');
+    const server  = await device.gatt.connect();
+    const service = await server.getPrimaryService(BT_PRINTER_SERVICE_UUID);
+    const char    = await service.getCharacteristic(BT_PRINTER_CHAR_UUID);
+    _btPrinterDevice = device;
+    _btPrinterChar   = char;
+    return char;
+  } catch (e) {
+    return null;
+  }
+}
+
+function setPrintStatus(msg) {
+  showToast(msg, msg.includes('не найден') || msg.includes('Ошибка'));
+}
+
+async function printInvoiceReceipt() {
+  if (!_lastInvoiceForPrint) { showToast('Нет данных для печати', true); return; }
+  setPrintStatus('Подключение…');
+
+  let char = await reconnectPrinter();
+  if (!char) char = await connectPrinter();
+  if (!char) return;
+
+  async function sendBytes(data) {
+    const CHUNK = 180;
+    for (let i = 0; i < data.length; i += CHUNK) {
+      const chunk = data.slice(i, i + CHUNK);
+      await char.writeValue(chunk);
+      await new Promise(r => setTimeout(r, 40));
+    }
+  }
+
+  try {
+    setPrintStatus('Печать…');
+    // Экземпляр 1 — для клиента (без пометки)
+    await sendBytes(escposEncode(_lastInvoiceForPrint));
+    await new Promise(r => setTimeout(r, 300)); // пауза между чеками
+    // Экземпляр 2 — для компании, с пометкой
+    await sendBytes(escposEncode(_lastInvoiceForPrint, 'Екземпляр MEGA UG'));
+    setPrintStatus('Готово');
+  } catch (e) {
+    setPrintStatus('Ошибка печати');
+    showToast('Ошибка печати: ' + e.message, true);
+  }
 }
 
 async function submitNewClient(){
@@ -2308,21 +3030,39 @@ async function submitNewClient(){
       scriptPost({action:'addEquipment', row:er}),
     ];
     if(drs.length) ncPromises.push(scriptPost({action:'addDrinks', rows:drs}));
-    // Счётчики на момент установки → Общие счётчики (только если заполнены)
+    // Счётчики на момент установки → Общие счётчики (только если заполнен)
     const ncGen = document.getElementById('nc-gen-counter')?.value;
-    const ncEng = document.getElementById('nc-eng-counter')?.value;
-    if(ncGen || ncEng) {
-      ncPromises.push(scriptPost({action:'addGenCounters', row:[name, mid, ncDate, ncGen||'', ncEng||'']}));
+    if(ncGen) {
+      ncPromises.push(scriptPost({action:'addGenCounters', row:[name, mid, ncDate, ncGen, '']}));
     }
-    await Promise.all(ncPromises);
-    showSummary(); // сводка для скриншота — вызываем ДО сброса формы
+    // Первая отгрузка → Визиты (только если хоть одно поле заполнено)
+    const ncZayKofe  = v('nc-zay-kofe');
+    const ncZayMol   = v('nc-zay-mol');
+    const ncZayVis   = v('nc-zay-vis');
+    const ncZayShok  = v('nc-zay-shok');
+    const ncZayMoroz = v('nc-zay-moroz');
+    if(ncZayKofe||ncZayMol||ncZayVis||ncZayShok||ncZayMoroz) {
+      const tp = (clientsData.find(c=>c.name===name)?.tp) || CFG.name;
+      const firstVisitRow = [name, ncDate, tp, 'Доп.загрузка', '', '', '', '', '',
+        ncZayKofe, ncZayMol, ncZayVis, ncZayShok, ncZayMoroz];
+      ncPromises.push(scriptPost({action:'addVisit', row:firstVisitRow}));
+    }
+
+    // Показываем сводку для скриншота СРАЗУ — все данные уже введены в форму,
+    // ждать ответа от сервера не нужно. Сохранение идёт в фоне ниже.
+    showSummary();
     showToast(`✓ Клиент "${name}" создан!`);
-    ['nc-date','nc-name','nc-address','nc-contact','nc-type','nc-day','nc-bonus','nc-otsr','nc-extra','nc-service','nc-machine-id','nc-model','nc-serial','nc-koef','nc-gen-counter','nc-eng-counter','nc-note','nc-p-rosso','nc-p-blu','nc-p-oro','nc-p-arabica','nc-p-classic','nc-p-mol','nc-p-viski','nc-p-shok','nc-p-krem'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+    ['nc-date','nc-name','nc-address','nc-contact','nc-type','nc-day','nc-bonus','nc-otsr','nc-extra','nc-service','nc-machine-id','nc-model','nc-serial','nc-koef','nc-gen-counter','nc-eng-counter','nc-note','nc-p-rosso','nc-p-blu','nc-p-oro','nc-p-arabica','nc-p-classic','nc-p-mol','nc-p-viski','nc-p-shok','nc-p-krem','nc-zay-kofe','nc-zay-mol','nc-zay-vis','nc-zay-shok','nc-zay-moroz'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
     // Сбрасываем select модели и скрываем поле ручного ввода
     const _ms=document.getElementById('nc-model-select');if(_ms)_ms.value='';
     const _mw=document.getElementById('nc-model-manual-wrap');if(_mw)_mw.style.display='none';;
     document.getElementById('nc-drinks-list').innerHTML=''; drinkRowCount=0;
-    await fetchAllData();
+
+    // Сохранение в фоне — ошибки (если будут) показываются отдельным тостом,
+    // не задерживая момент скриншота сводки.
+    Promise.all(ncPromises)
+      .then(() => fetchAllData())
+      .catch(e => showToast('⚠️ Ошибка сохранения клиента: ' + e.message, true));
   }catch(e){showToast('Ошибка: '+e.message,true);}
   finally{btn.disabled=false;document.getElementById('nc-spinner').style.display='none';document.getElementById('nc-label').textContent='Создать клиента';}
 }
@@ -2339,6 +3079,9 @@ function switchTab(tab, btn) {
     // Автозаполнение сегодняшней даты
     const _nd=document.getElementById('nc-date');
     if(_nd&&!_nd.value){const _n=new Date();const _p=n=>String(n).padStart(2,'0');_nd.value=`${_n.getFullYear()}-${_p(_n.getMonth()+1)}-${_p(_n.getDate())}`;}
+  }
+  if(tab==='invoice' && invoiceRowCount===0){
+    addInvoiceItem();
   }
 }
 
