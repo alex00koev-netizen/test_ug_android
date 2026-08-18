@@ -8,8 +8,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>MegaUG CRM</title>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700&family=Golos+Text:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
+/* Шрифты лежат локально в папке fonts/ — работают без интернета */
+@font-face{font-family:'Unbounded';src:url('fonts/unbounded.ttf') format('truetype');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:'Golos Text';src:url('fonts/golos.ttf') format('truetype');font-weight:100 900;font-style:normal;font-display:swap}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
   --bg:#0f0f1a;--bg2:#16162a;--bg3:#1e1e38;--border:#2a2a4a;
@@ -69,6 +71,88 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-hei
 .input-textarea::placeholder{color:var(--muted)}
 .btn-submit{width:100%;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:var(--radius);padding:16px;color:#000;font-family:var(--font-head);font-size:13px;font-weight:700;cursor:pointer;margin-top:20px;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity .2s,transform .1s}
 .btn-submit:disabled{opacity:.5;cursor:not-allowed}
+/* ── ОЧЕРЕДЬ ОТПРАВКИ ─────────────────────────────────────────────── */
+.btn-hold{width:100%;background:transparent;border:1px solid var(--border);border-radius:var(--radius);padding:14px;color:var(--muted);font-family:var(--font-head);font-size:12px;font-weight:700;cursor:pointer;margin-top:10px}
+.btn-hold:active{transform:scale(.98)}
+.nav-tab{position:relative}
+.q-badge{position:absolute;top:3px;left:50%;margin-left:4px;min-width:16px;height:16px;border-radius:8px;background:var(--danger);color:#fff;font-size:9px;font-weight:700;line-height:16px;text-align:center;padding:0 4px}
+.q-empty{text-align:center;color:var(--muted);font-size:13px;padding:50px 20px;line-height:1.7}
+.q-bar{display:flex;gap:8px;margin-bottom:14px}
+.q-bar button{flex:1;border:none;border-radius:var(--radius);padding:14px;font-family:var(--font-head);font-size:12px;font-weight:700;cursor:pointer;background:var(--accent);color:#000}
+.q-bar button:disabled{opacity:.5}
+.q-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px;overflow:hidden}
+.q-card.q-bad{border-color:var(--danger)}
+.q-head{display:flex;align-items:center;gap:10px;padding:14px;cursor:pointer}
+.q-head-main{flex:1;min-width:0}
+.q-title{font-family:var(--font-head);font-size:13px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q-sub{font-size:11px;color:var(--muted);margin-top:4px}
+.q-chev{color:var(--muted);font-size:13px;flex-shrink:0}
+.q-body{padding:0 14px 14px}
+.q-sec{font-family:var(--font-head);font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin:16px 0 8px}
+.q-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.q-fld label{display:block;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.q-fld input,.q-fld textarea{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:10px;color:var(--text);font-family:var(--font-body);font-size:14px;outline:none;resize:none}
+.q-drink{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.q-drink span{flex:1;font-size:13px;color:var(--text);min-width:0}
+.drink-item .q-por{width:40px;font-size:13px}
+/* ── СПРАВОЧНИК АППАРАТОВ ─────────────────────────────────────────── */
+.eq-search{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:14px;color:var(--text);font-family:var(--font-body);font-size:15px;outline:none;margin-bottom:14px}
+.eq-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px;overflow:hidden}
+.eq-head{display:flex;align-items:center;gap:10px;padding:14px;cursor:pointer}
+.eq-head-main{flex:1;min-width:0}
+.eq-cl{font-family:var(--font-head);font-size:13px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eq-sn{font-size:11px;color:var(--muted);margin-top:4px}
+.eq-chev{color:var(--muted);font-size:13px;flex-shrink:0}
+.eq-body{padding:0 14px 14px}
+.eq-sec{font-family:var(--font-head);font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin:16px 0 8px}
+.eq-row{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:13px;align-items:baseline}
+.eq-row .l{color:var(--muted);flex-shrink:0}
+.eq-row .r{color:var(--text);text-align:right;min-width:0;word-break:break-word}
+.eq-dr{border-top:1px solid var(--border);padding:8px 0}
+.eq-dr-name{font-size:13px;color:var(--text);font-weight:500}
+.eq-dr-norms{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.5}
+.eq-count{font-size:11px;color:var(--muted);margin-bottom:10px}
+.q-por{flex-shrink:0;width:58px;text-align:right;font-size:12px;color:var(--muted);font-family:var(--font-head)}
+.q-por.ok{color:var(--green)}
+.q-por.bad{color:var(--danger)}
+.q-por-hint{font-size:10px;color:var(--muted);margin:-4px 0 8px}
+.q-por-tot{display:flex;align-items:center;gap:8px;border-top:1px solid var(--border);margin-top:10px;padding-top:10px}
+.q-por-tot .l{flex:1;font-family:var(--font-head);font-size:11px;color:var(--text);text-transform:uppercase;letter-spacing:.06em}
+.q-por-tot .r{font-family:var(--font-head);font-size:16px;color:var(--accent)}
+.q-drink input{width:78px;text-align:center;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:8px;color:var(--text);font-family:var(--font-body);font-size:14px;outline:none}
+.q-acts{display:flex;gap:8px;margin-top:16px}
+.q-acts button{flex:1;border:none;border-radius:10px;padding:12px 6px;font-family:var(--font-head);font-size:11px;font-weight:700;cursor:pointer}
+.q-save{background:var(--bg3);color:var(--text)}
+.q-send{background:var(--green);color:#000}
+.q-del{background:transparent;border:1px solid var(--danger);color:var(--danger)}
+.q-err{font-size:11px;color:var(--danger);margin-top:10px;line-height:1.5}
+.q-ok{font-size:11px;color:var(--green);margin-top:10px}
+/* подвкладки внутри «Отправки» */
+.q-subnav{display:flex;gap:8px;margin-bottom:14px}
+.q-sub-btn{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:12px 6px;color:var(--muted);font-family:var(--font-head);font-size:11px;font-weight:700;cursor:pointer}
+.q-sub-btn.active{background:var(--accent);border-color:var(--accent);color:#000}
+.q-sub-btn b{font-weight:700}
+/* накопленные накладные */
+.q-tot{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:14px}
+.q-tot-row{display:flex;justify-content:space-between;align-items:baseline;padding:6px 0;font-size:13px;gap:10px}
+.q-tot-row .l{color:var(--muted)}
+.q-tot-row .r{font-family:var(--font-head);font-weight:700;color:var(--text)}
+.q-tot-hand{border-top:1px solid var(--border);margin-top:8px;padding-top:10px}
+.q-tot-hand .l{color:var(--text)}
+.q-tot-hand .r{color:var(--green);font-size:17px}
+.q-inv{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:10px}
+.q-inv.q-bad{border-color:var(--danger)}
+.q-inv-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.q-inv-cl{font-family:var(--font-head);font-size:13px;color:var(--text);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.q-inv-sum{font-family:var(--font-head);font-size:15px;color:var(--accent);flex-shrink:0}
+.q-inv-date{font-size:11px;color:var(--muted);margin-top:4px}
+.q-inv-items{margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.q-inv-it{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--text);padding:3px 0}
+.q-inv-it span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.q-inv-it span:last-child{color:var(--muted);flex-shrink:0}
+.q-inv-pay{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.q-inv-chip{background:var(--bg3);border-radius:8px;padding:5px 9px;font-size:11px;color:var(--muted)}
+.q-inv-chip b{color:var(--text);font-weight:600}
 .btn-submit:not(:disabled):active{transform:scale(.98)}
 .spinner{width:16px;height:16px;border:2px solid rgba(0,0,0,.3);border-top-color:#000;border-radius:50%;animation:spin .6s linear infinite;display:none}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -164,47 +248,11 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-hei
 <div id="config-overlay">
   <div class="config-box">
     <div class="config-logo"><span style="font-family:var(--font-head);font-size:28px;font-weight:700;letter-spacing:.05em;color:#fff">MEGA<span style="color:var(--accent)">UG</span></span></div>
-    <div class="config-sub">Настройка подключения к Google Sheets</div>
+    <div class="config-sub">Справочник · вставьте ссылку на таблицу</div>
     <div class="config-field">
-      <label>Ваше имя</label>
-      <select id="cfg-name" onchange="onCfgUserChange()">
-        <option value="">— выберите —</option>
-        <optgroup label="Супервайзер / Бухгалтер">
-          <option value="Долженко">Долженко Эдуард</option>
-          <option value="Коева">Коева Александра</option>
-          <option value="Ковальская">Ковальская Яна</option>
-        </optgroup>
-        <optgroup label="Торговые агенты">
-          <option value="Добрев">Добрев Руслан</option>
-          <option value="Житнюк">Житнюк Валентин</option>
-          <option value="Бойко">Бойко Иван</option>
-          <option value="Яковлев">Яковлев Саша</option>
-          <option value="Заяц">Заяц Сергей</option>
-        </optgroup>
-        <optgroup label="Техники">
-          <option value="Кухарь">Кухарь Сергей</option>
-          <option value="Зинчук">Зинчук Станислав</option>
-        </optgroup>
-      </select>
-    </div>
-    <div class="config-field">
-      <label>ПАРОЛЬ</label>
-      <input id="cfg-password" type="password" placeholder="Введите пароль">
-    </div>
-    <!-- Поле для торговых/техников — один скрипт -->
-    <div class="config-field" id="cfg-url-field">
-      <label>URL Apps Script</label>
-      <input id="cfg-script-url" type="text" placeholder="https://script.google.com/macros/s/.../exec">
-      <div class="config-hint">Вводится один раз — сохраняется автоматически</div>
-    </div>
-    <!-- Поля для админов — до 5 скриптов -->
-    <div id="cfg-admin-urls" style="display:none">
-      <div class="config-hint" style="margin-bottom:10px">Вставьте URL скриптов торговых (незаполненные поля игнорируются)</div>
-      <div class="config-field"><label>Скрипт 1</label><input id="cfg-admin-url-0" type="text" placeholder="https://script.google.com/macros/s/.../exec"></div>
-      <div class="config-field"><label>Скрипт 2</label><input id="cfg-admin-url-1" type="text" placeholder="https://script.google.com/macros/s/.../exec"></div>
-      <div class="config-field"><label>Скрипт 3</label><input id="cfg-admin-url-2" type="text" placeholder="https://script.google.com/macros/s/.../exec"></div>
-      <div class="config-field"><label>Скрипт 4</label><input id="cfg-admin-url-3" type="text" placeholder="https://script.google.com/macros/s/.../exec"></div>
-      <div class="config-field"><label>Скрипт 5</label><input id="cfg-admin-url-4" type="text" placeholder="https://script.google.com/macros/s/.../exec"></div>
+      <label>Ссылка на общую таблицу (Apps Script)</label>
+      <input id="cfg-script-url" type="text" placeholder="https://script.google.com/macros/s/.../exec" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <div class="config-hint">Вводится один раз, хранится только на этом телефоне</div>
     </div>
     <button class="btn-primary" onclick="saveConfig()">Войти</button>
     <div id="cfg-error" style="display:none;margin-top:8px;padding:10px 14px;background:#ff6b6b22;border:1px solid #ff6b6b55;border-radius:8px;font-size:13px;color:#ff6b6b;text-align:center"></div>
@@ -215,7 +263,7 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-hei
 <!-- APP -->
 <div id="app">
   <div class="topbar">
-    <div class="topbar-logo" onclick="fetchAllData()" title="Обновить данные" style="cursor:pointer;user-select:none"><span style="font-family:var(--font-head);font-size:18px;font-weight:700;letter-spacing:.05em;color:#fff">MEGA<span style="color:var(--accent)">UG</span></span></div>
+    <div class="topbar-logo" onclick="syncAll()" title="Загрузить свежие данные из таблицы" style="cursor:pointer;user-select:none"><span style="font-family:var(--font-head);font-size:18px;font-weight:700;letter-spacing:.05em;color:#fff">MEGA<span style="color:var(--accent)">UG</span></span></div>
     <div id="load-status" style="display:none;font-size:11px;padding:3px 10px;border-radius:20px;background:var(--bg3);max-width:200px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div>
     <div id="admin-agent-filter" style="display:none">
       <select id="admin-agent-select" onchange="onAdminAgentChange()" style="background:var(--bg3);border:1px solid var(--border);border-radius:20px;color:var(--text);font-size:12px;padding:4px 10px;outline:none">
@@ -242,6 +290,104 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-hei
     <button class="nav-tab" onclick="switchTab('invoice',this)">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Накладная
     </button>
+    <button class="nav-tab" id="nav-sum" onclick="switchTab('sum',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-6 3 4 4-7"/></svg>Сводка
+    </button>
+    <button class="nav-tab" id="nav-equip" onclick="switchTab('equip',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h8M8 14h4"/></svg>Аппараты
+    </button>
+    <button class="nav-tab" id="nav-queue" onclick="switchTab('queue',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>Отправка<span class="q-badge" id="q-badge" style="display:none">0</span>
+    </button>
+  </div>
+
+  <!-- ══ СВОДКА ПО КЛИЕНТУ ══ -->
+  <div id="page-sum" class="page">
+    <div class="section-title" style="margin-top:0">Клиент и период</div>
+
+    <div class="sel-wrap">
+      <select id="sum-client" onchange="sumOnClient()">
+        <option value="">— выберите клиента —</option>
+      </select>
+    </div>
+
+    <div class="sel-wrap">
+      <select id="sum-machine" onchange="sumOnMachine()">
+        <option value="">— все аппараты —</option>
+      </select>
+    </div>
+
+    <div class="q-grid" style="margin-top:10px">
+      <div class="q-fld">
+        <label>С даты</label>
+        <select id="sum-from" style="width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:10px;color:var(--text);font-family:var(--font-body);font-size:14px;outline:none"></select>
+      </div>
+      <div class="q-fld">
+        <label>По дату</label>
+        <select id="sum-to" style="width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:10px;color:var(--text);font-family:var(--font-body);font-size:14px;outline:none"></select>
+      </div>
+    </div>
+
+    <button class="btn-submit" style="margin-top:16px" onclick="sumLoad()">
+      <div class="spinner" id="sum-spinner"></div>
+      <span id="sum-label">Показать сводку</span>
+    </button>
+
+    <div id="sum-result" style="margin-top:18px"></div>
+  </div>
+
+  <!-- ══ СПРАВОЧНИК АППАРАТОВ ══ -->
+  <div id="page-equip" class="page">
+    <input class="eq-search" id="eq-search" placeholder="Поиск: клиент, серийный номер, адрес…" oninput="eqRender()">
+    <div class="eq-count" id="eq-count"></div>
+    <div id="eq-list"></div>
+  </div>
+
+  <!-- ══ ОЧЕРЕДЬ ОТПРАВКИ ══ -->
+  <div id="page-queue" class="page">
+    <div class="q-subnav">
+      <button class="q-sub-btn active" id="qsub-v" onclick="qSwitch('v')">Визиты <b id="q-cnt-v">0</b></button>
+      <button class="q-sub-btn" id="qsub-i" onclick="qSwitch('i')" onpointerdown="qiTestHoldStart()" onpointerup="qiTestHoldEnd()" onpointerleave="qiTestHoldEnd()" onpointercancel="qiTestHoldEnd()">Накладные <b id="q-cnt-i">0</b></button>
+      <button class="q-sub-btn" id="qsub-f" onclick="qSwitch('f')">ГСМ и др. <b id="q-cnt-f">0</b></button>
+    </div>
+    <div id="q-pane-v"><div id="q-list"></div></div>
+    <div id="q-pane-i" style="display:none">
+      <div id="q-inv-totals"></div>
+      <div id="q-inv-list"></div>
+    </div>
+
+    <!-- ГСМ И ДОП. РАСХОДЫ -->
+    <div id="q-pane-f" style="display:none">
+      <div class="q-tot" style="margin-bottom:14px">
+        <div class="q-sec" style="margin-top:0">Новая запись</div>
+
+        <div class="q-fld" style="margin-bottom:10px">
+          <label>Дата</label>
+          <input type="date" id="f-date">
+        </div>
+
+        <div class="q-fld" style="margin-bottom:10px">
+          <label>ГСМ, грн</label>
+          <input type="number" inputmode="decimal" step="0.01" id="f-fuel" placeholder="0.00">
+        </div>
+
+        <div class="q-grid" style="margin-bottom:10px">
+          <div class="q-fld">
+            <label>Доп. расход, грн</label>
+            <input type="number" inputmode="decimal" step="0.01" id="f-extra" placeholder="0.00">
+          </div>
+          <div class="q-fld">
+            <label>За что</label>
+            <input type="text" id="f-note" placeholder="мойка, парковка…">
+          </div>
+        </div>
+
+        <button class="q-send" style="width:100%;border:none;border-radius:10px;padding:14px;font-family:var(--font-head);font-size:12px;font-weight:700;cursor:pointer" onclick="qfAdd()">Сохранить запись</button>
+      </div>
+
+      <div id="q-fuel-totals"></div>
+      <div id="q-fuel-list"></div>
+    </div>
   </div>
 
   <!-- ══ ВИЗИТ ══ -->
@@ -275,7 +421,7 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-hei
     <!-- Дата визита -->
     <div class="input-group" style="margin-top:10px">
       <label>Дата визита</label>
-      <input type="date" id="visit-date">
+      <input type="date" id="visit-date" onchange="vfRecalcPortions()">
       <div class="unit">по умолчанию — сегодня</div>
     </div>
     <!-- УВЕДОМЛЕНИЕ ПО АППАРАТУ (col J листа Оборудование) -->
@@ -349,10 +495,13 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-hei
     <div class="section-title">Пожелание</div>
     <textarea class="input-textarea" id="visit-note" placeholder="Замечания по информации, важные примечания к визиту"></textarea>
 
-    <button class="btn-submit" id="btn-submit" onclick="submitVisit()">
+    <button class="btn-submit" id="btn-submit" onclick="holdVisit()">
       <div class="spinner" id="submit-spinner"></div>
-      <span id="submit-label">Отправить визит</span>
+      <span id="submit-label">Сохранить визит</span>
     </button>
+    <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:8px;line-height:1.5">
+      Визит попадёт во вкладку «Отправка».<br>Оттуда отправляется в таблицу.
+    </div>
   </div>
 
   <!-- ══ ДАШБОРД ══ -->
@@ -379,8 +528,8 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-hei
       <button class="btn-load" onclick="loadDash()">Загрузить</button>
     </div>
 
-    <!-- ПЕРИОД (альтернатива одной дате — для расчёта за неделю/месяц и т.п.) -->
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px">
+    <!-- ПЕРИОД — только для админов и техников, торговым не показывается -->
+    <div id="dash-period-block" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px">
       <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer">
         <input type="checkbox" id="dash-period-mode" onchange="onDashPeriodModeToggle()" style="width:16px;height:16px;cursor:pointer">
         Считать за период
@@ -492,12 +641,11 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-hei
 
     <!-- ПОЛЯ ТОЛЬКО ДЛЯ СКРИНШОТА (в таблицу не идут) -->
     <div class="section-title" style="margin-top:20px">Условия работы
-      <span style="font-size:10px;color:var(--muted);font-weight:400;margin-left:8px">только для скриншота</span>
     </div>
     <div class="input-grid">
       <div class="input-group">
         <label>Сервис дата/сумма</label>
-        <input type="text" id="nc-service" placeholder="24/25002">
+        <input type="text" id="nc-service" placeholder="24/2500">
       </div>
       <div class="input-group">
         <label>Бонус / прочее</label>
@@ -509,7 +657,6 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-hei
       </div>
     </div>
     <div class="section-title" style="margin-top:16px">Прайс (грн/кг)
-      <span style="font-size:10px;color:var(--muted);font-weight:400;margin-left:8px">только для скриншота</span>
     </div>
     <div class="input-grid">
       <div class="input-group"><label>ROSSO</label><input inputmode="decimal" type="number" id="nc-p-rosso" step="0.01" placeholder="0.00"></div>
@@ -567,9 +714,6 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-hei
 
     <!-- СЧЁТЧИКИ НА МОМЕНТ УСТАНОВКИ -->
     <div class="section-title" style="margin-top:20px">Счётчики на момент установки</div>
-    <div style="font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.5">
-      Заполняется только если сегодня не планируется загрузка клиента товаром.
-    </div>
     <div class="input-grid">
       <div class="input-group">
         <label>Общий счётчик</label>
@@ -580,7 +724,6 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-hei
 
     <!-- ПЕРВАЯ ОТГРУЗКА (уходит в Визиты как первый визит) -->
     <div class="section-title" style="margin-top:20px">Первая отгрузка
-      <span style="font-size:10px;color:var(--muted);font-weight:400;margin-left:8px">уйдёт в визиты</span>
     </div>
     <div class="input-grid">
       <div class="input-group"><label>Кофе</label><input inputmode="decimal" type="number" id="nc-zay-kofe" step="0.1" min="0" placeholder="0.0"><div class="unit">кг</div></div>
@@ -644,35 +787,1240 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-hei
     <div class="section-title" style="margin-top:20px">Примечание</div>
     <textarea class="input-textarea" id="inv-note" placeholder="Примечание к накладной (попадёт в чек и в таблицу)"></textarea>
 
-    <button class="btn-submit" onclick="submitInvoice()" style="margin-top:16px">
+    <button class="btn-submit" onclick="holdInvoice()" style="margin-top:16px">
       <div class="spinner" id="inv-spinner"></div>
-      <span id="inv-label">Сохранить</span>
+      <span id="inv-label">Сохранить накладную</span>
     </button>
+    <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:8px;line-height:1.5">
+      Чек можно печатать сразу.<br>Накладная попадёт во вкладку «Отправка».
+    </div>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
+<!-- Версия для iOS-справочника: никаких внешних файлов не подключаем.
+     Ни Bluetooth (в Safari на iOS его нет), ни config.js (в нём хранились
+     бы пароли и ссылки — специально убрано, чтобы файл был безопасен
+     для публикации где угодно). Ссылка на таблицу вводится вручную
+     при первом запуске и живёт только в памяти телефона. -->
 <script>
 const APP_VERSION = '3.3';
 
 // ══ ПОЛЬЗОВАТЕЛИ И ПРАВА ══════════════════════════════════════════════════
 // Роли: 'admin' = полный доступ | 'agent' = только свои клиенты | 'tech' = без цен и завоза
-const USERS = {
-  // Супервайзер / Бухгалтеры — полный доступ
-  'Долженко':   { pass: 'admin123',  role: 'admin', label: 'Долженко Эдуард',    tp: null },
-  'Коева':      { pass: 'admin456',  role: 'admin', label: 'Коева Александра',    tp: null },
-  'Ковальская': { pass: 'admin789',  role: 'admin', label: 'Ковальская Яна',      tp: null },
-  // Торговые агенты — только свои клиенты
-  'Добрев':     { pass: 'dobrev1',   role: 'agent', label: 'Добрев Руслан',       tp: 'Добрев'  },
-  'Житнюк':    { pass: 'zhitnuk1',  role: 'agent', label: 'Житнюк Валентин',     tp: 'Житнюк'  },
-  'Бойко':      { pass: 'boiko1',    role: 'agent', label: 'Бойко Иван',          tp: 'Бойко'   },
-  'Яковлев':    { pass: 'yakovlev1', role: 'agent', label: 'Яковлев Саша',        tp: 'Яковлев' },
-  'Заяц':       { pass: '258',        role: 'agent', label: 'Заяц Сергей',          tp: 'Заяц'    },
-  // Техники — все клиенты, без цен и завоза
-  'Кухарь':     { pass: 'kuhar1',    role: 'tech',  label: 'Кухарь Сергей',       tp: null },
-  'Зинчук':     { pass: 'zinchuk1',  role: 'tech',  label: 'Зинчук Станислав',    tp: null },
-};
+// USERS и SCRIPT_URLS вынесены в отдельный файл config.js
+
+// ══ ФИЛЬТР ПО ТОРГОВОМУ (админ и техник) ══════════════════════════════════
+// Обе роли видят клиентов всех торговых. Фильтр сужает выборку до одного,
+// не трогая загруженные данные — они остаются целыми в _allClients.
+
+let _tpFilter = '';   // выбранный торговый; пусто = все
+
+// Запоминает полные данные и наполняет выпадающий список торговых.
+// Вызывается после каждой загрузки — и с сервера, и из кэша.
+// Разрешённые торговые для текущего пользователя.
+// null = ограничений нет, видны все.
+function myScope() {
+  const sc = CURRENT_USER && CURRENT_USER.scope;
+  if (!Array.isArray(sc) || !sc.length) return null;
+  return sc.map(x => String(x).trim());
+}
+
+function tpFilterInit() {
+  if (!isAdmin() && !isTech()) return;
+
+  // Область видимости из config.js: супервайзер и техник региона
+  // видят только своих торговых. Отсекаем ДО того, как данные попадут
+  // на экран, — чтобы чужие клиенты не мелькнули даже на миг.
+  const scope = myScope();
+  if (scope) {
+    // Опечатка в config.js молча урезала бы видимость — предупреждаем
+    const known = new Set(clientsData.map(c => String(c.tp || '').trim()).filter(Boolean));
+    const bad = scope.filter(n => !known.has(n));
+    if (bad.length) {
+      showToast('В config.js указаны неизвестные торговые: ' + bad.join(', '), true);
+    }
+
+    clientsData = clientsData.filter(c => scope.includes(String(c.tp || '').trim()));
+    visitsData  = visitsData.filter(r => scope.includes(String(r[2] || '').trim()));
+    const mine  = new Set(clientsData.map(c => c.name));
+    drinksData    = Object.fromEntries(Object.entries(drinksData).filter(([k]) => mine.has(k)));
+    equipmentData = Object.fromEntries(Object.entries(equipmentData).filter(([k]) => mine.has(k)));
+
+    // Списки уже успели заполниться полными данными — перерисовываем
+    populateSelects();
+    renderHistory();
+  }
+
+  _adminAllData = {
+    clientsData:   [...clientsData],
+    drinksData:    {...drinksData},
+    equipmentData: {...equipmentData},
+    visitsData:    [...visitsData],
+  };
+
+  const box = document.getElementById('admin-agent-filter');
+  const sel = document.getElementById('admin-agent-select');
+  if (!box || !sel) return;
+
+  const names = [...new Set(_adminAllData.clientsData
+    .map(c => String(c.tp || '').trim()).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b, 'ru'));
+
+  // Одному торговому фильтр не нужен — выбирать не из чего
+  if (names.length < 2) { box.style.display = 'none'; return; }
+
+  sel.innerHTML = '<option value="">— все торговые —</option>' +
+    names.map(n => `<option value="${qEsc(n)}">${qEsc(n)}</option>`).join('');
+
+  if (_tpFilter && names.includes(_tpFilter)) sel.value = _tpFilter;
+  box.style.display = '';
+}
+
+function applyTpFilter() { onAdminAgentChange(); }
+
+// ══ СВОДКА ПО КЛИЕНТУ (админ) ═════════════════════════════════════════════
+// Считает не приложение, а скрипт в общей таблице: там 18 тысяч строк,
+// возить их на телефон ради десятка чисел незачем.
+
+let _sumDates = [];   // даты, когда по клиенту снимались счётчики
+
+async function sumApi(params) {
+  const url = CFG.scriptUrl + (CFG.scriptUrl.includes('?') ? '&' : '?') +
+    Object.keys(params).map(k => k + '=' + encodeURIComponent(params[k])).join('&');
+  const r = await fetch(url);
+  if (!r.ok) throw new Error('Ошибка сети ' + r.status);
+  const d = await r.json();
+  if (d.status === 'error') throw new Error(d.message);
+  return d;
+}
+
+// Список клиентов берём из уже загруженных данных — запрос не нужен
+function sumFillClients() {
+  const sel = document.getElementById('sum-client');
+  if (!sel || sel.options.length > 1) return;
+  const names = [...new Set((clientsData || []).map(c => c.name))].sort((a,b)=>a.localeCompare(b,'ru'));
+  names.forEach(n => {
+    const o = document.createElement('option');
+    o.value = n; o.textContent = n;
+    sel.appendChild(o);
+  });
+}
+
+function sumOnClient() {
+  const client = document.getElementById('sum-client').value;
+  const mSel = document.getElementById('sum-machine');
+  mSel.innerHTML = '<option value="">— все аппараты —</option>';
+  document.getElementById('sum-result').innerHTML = '';
+
+  if (!client) { sumFillDates([]); return; }
+
+  (equipmentData[client] || []).forEach(m => {
+    const o = document.createElement('option');
+    o.value = String(m.id || '').trim();
+    o.textContent = o.value + (m.model ? ' · ' + m.model : '');
+    mSel.appendChild(o);
+  });
+
+  sumLoadDates();
+}
+
+function sumOnMachine() {
+  document.getElementById('sum-result').innerHTML = '';
+  sumLoadDates();
+}
+
+// Даты — только те, когда реально снимались счётчики
+async function sumLoadDates() {
+  const client  = document.getElementById('sum-client').value;
+  const machine = document.getElementById('sum-machine').value;
+  if (!client) return;
+  try {
+    setStatus('Загружаем даты...');
+    const d = await sumApi({ action: 'dates', client, machine });
+    _sumDates = d.dates || [];
+    sumFillDates(_sumDates);
+    setStatus('');
+    if (!_sumDates.length) showToast('По этому клиенту нет снятых счётчиков', true);
+  } catch (e) {
+    setStatus('');
+    showToast('Не удалось получить даты: ' + e.message, true);
+  }
+}
+
+function sumFillDates(dates) {
+  const from = document.getElementById('sum-from');
+  const to   = document.getElementById('sum-to');
+  if (!from || !to) return;
+
+  // Новые сверху — удобнее выбирать свежий период
+  const desc = dates.slice().reverse();
+  const opts = desc.map(d => `<option value="${d}">${d}</option>`).join('');
+  from.innerHTML = opts;
+  to.innerHTML   = opts;
+
+  if (dates.length) {
+    to.value   = dates[dates.length - 1];   // последняя дата
+    from.value = dates[0];                  // первая дата
+  }
+}
+
+async function sumLoad() {
+  const client  = document.getElementById('sum-client').value;
+  if (!client) { showToast('Выберите клиента', true); return; }
+  const machine = document.getElementById('sum-machine').value;
+  const from    = document.getElementById('sum-from').value;
+  const to      = document.getElementById('sum-to').value;
+
+  if (from && to && dKey(from) > dKey(to)) {
+    showToast('Начальная дата позже конечной', true); return;
+  }
+
+  const sp = document.getElementById('sum-spinner');
+  const lb = document.getElementById('sum-label');
+  if (sp) sp.style.display = 'block';
+  if (lb) lb.textContent = 'Считаем...';
+
+  try {
+    const d = await sumApi({ action: 'summary', client, machine, from, to });
+    sumRender(d);
+  } catch (e) {
+    showToast('Ошибка: ' + e.message, true);
+    document.getElementById('sum-result').innerHTML = '';
+  } finally {
+    if (sp) sp.style.display = 'none';
+    if (lb) lb.textContent = 'Показать сводку';
+  }
+}
+
+function sumNum(v, dec) {
+  const n = parseFloat(v) || 0;
+  return dec ? n.toFixed(dec).replace(/\.?0+$/, '') : String(Math.round(n));
+}
+
+function sumRender(d) {
+  const box = document.getElementById('sum-result');
+  const kg = d.kg || {}, pc = d.porc || {};
+
+  const kgRows = [
+    ['Кофе', kg.kofe], ['Молоко', kg.mol], ['Виски', kg.vis],
+    ['Шоколад', kg.shok], ['Мороженое', kg.moroz],
+  ];
+  const pcRows = [
+    ['Кофе', pc.kofe], ['Вендинг', pc.vending],
+    ['Вода', pc.voda], ['Молоко', pc.moloko],
+  ];
+
+  let html = `<div class="q-tot">
+    <div class="q-tot-row"><div class="l">Период</div><div class="r">${d.from || '—'} – ${d.to || '—'}</div></div>
+    <div class="q-tot-row"><div class="l">Аппарат</div><div class="r">${d.machine ? qEsc(d.machine) : 'все'}</div></div>
+  </div>`;
+
+  html += '<div class="q-sec">Продажи в кг</div><div class="q-tot">';
+  kgRows.forEach(([l, v]) => {
+    html += `<div class="q-tot-row"><div class="l">${l}</div><div class="r">${sumNum(v, 3)}</div></div>`;
+  });
+  html += '</div>';
+
+  html += '<div class="q-sec">Продажи порций</div><div class="q-tot">';
+  pcRows.forEach(([l, v]) => {
+    html += `<div class="q-tot-row"><div class="l">${l}</div><div class="r">${sumNum(v)}</div></div>`;
+  });
+  html += `<div class="q-tot-row q-tot-hand"><div class="l">Всего</div><div class="r">${sumNum(pc.vsego)}</div></div>`;
+  html += '</div>';
+
+  if ((d.drinks || []).length) {
+    html += '<div class="q-sec">По напиткам</div><div class="q-tot">';
+    d.drinks.forEach(dr => {
+      const nm = qEsc(dr.name) + (dr.size ? ' · ' + qEsc(dr.size) + ' мл' : '');
+      html += `<div class="q-tot-row"><div class="l">${nm}</div><div class="r">${sumNum(dr.porc)}</div></div>`;
+    });
+    html += '</div>';
+  }
+
+  if (!d.rowsRashod && !d.rowsObshie) {
+    html += '<div class="q-empty">За этот период данных нет.</div>';
+  }
+
+  box.innerHTML = html;
+}
+
+// ══ СПРАВОЧНИК АППАРАТОВ ══════════════════════════════════════════════════
+// Только просмотр. Данные берутся из уже загруженных справочников —
+// отдельных запросов не делает.
+
+let _eqOpen = {};   // какие карточки развёрнуты
+
+// Собирает плоский список: аппарат + его клиент + напитки с граммажами
+function eqBuild() {
+  const out = [];
+  Object.keys(equipmentData || {}).forEach(clName => {
+    const cl = (clientsData || []).find(c => c.name === clName) || {};
+    (equipmentData[clName] || []).forEach(m => {
+      const serial = String(m.id || '').trim();
+      const drinks = (drinksData[clName] || []).filter(d =>
+        !d.serial || String(d.serial).trim() === serial
+      );
+      out.push({
+        serial,
+        model:   m.model || '',
+        koef:    m.koef  || '',
+        client:  clName,
+        type:    cl.type    || '',
+        address: cl.address || '',
+        contact: cl.contact || '',
+        extra:   cl.extra   || '',
+        tp:      cl.tp      || '',
+        drinks,
+      });
+    });
+  });
+  return out.sort((a, b) =>
+    a.client.localeCompare(b.client, 'ru') || a.serial.localeCompare(b.serial));
+}
+
+function eqToggle(key) {
+  _eqOpen[key] = !_eqOpen[key];
+  eqRender();
+}
+
+// Граммажи одной позиции строкой: «кофе 7 г · молоко 12 г»
+function eqNorms(d) {
+  const parts = [];
+  if (d.kofe  != null && d.kofe  !== '') parts.push('кофе ' + d.kofe);
+  if (d.mol   != null && d.mol   !== '') parts.push('молоко ' + d.mol);
+  if (d.vis   != null && d.vis   !== '') parts.push('виски ' + d.vis);
+  if (d.shok  != null && d.shok  !== '') parts.push('шоколад ' + d.shok);
+  if (d.moroz != null && d.moroz !== '') parts.push('мороженое ' + d.moroz);
+  return parts.join(' · ') || 'граммажи не заданы';
+}
+
+function eqRender() {
+  const box = document.getElementById('eq-list');
+  const cnt = document.getElementById('eq-count');
+  if (!box) return;
+
+  const q = (document.getElementById('eq-search')?.value || '').trim().toLowerCase();
+  let list = eqBuild();
+
+  if (q) {
+    list = list.filter(m =>
+      m.client.toLowerCase().includes(q)  ||
+      m.serial.toLowerCase().includes(q)  ||
+      m.model.toLowerCase().includes(q)   ||
+      m.address.toLowerCase().includes(q) ||
+      m.type.toLowerCase().includes(q)
+    );
+  }
+
+  if (cnt) cnt.textContent = list.length
+    ? ('Аппаратов: ' + list.length + (q ? ' (по запросу)' : ''))
+    : '';
+
+  if (!list.length) {
+    box.innerHTML = '<div class="q-empty">' +
+      (q ? 'Ничего не найдено.' : 'Нет данных об оборудовании.') + '</div>';
+    return;
+  }
+
+  box.innerHTML = list.map(m => {
+    const key  = m.client + '|' + m.serial;
+    const open = !!_eqOpen[key];
+    const row  = (l, v) => v ? `<div class="eq-row"><div class="l">${l}</div><div class="r">${qEsc(v)}</div></div>` : '';
+
+    return `
+      <div class="eq-card">
+        <div class="eq-head" onclick="eqToggle('${qEsc(key).replace(/'/g, "\\'")}')">
+          <div class="eq-head-main">
+            <div class="eq-cl">${qEsc(m.client)}</div>
+            <div class="eq-sn">${qEsc(m.serial)}${m.model ? ' · ' + qEsc(m.model) : ''}</div>
+          </div>
+          <div class="eq-chev">${open ? '▴' : '▾'}</div>
+        </div>
+        ${open ? `
+        <div class="eq-body">
+          <div class="eq-sec">Аппарат</div>
+          ${row('Серийный №', m.serial)}
+          ${row('Модель', m.model)}
+          ${row('Коэффициент', m.koef)}
+
+          <div class="eq-sec">Торговая точка</div>
+          ${row('Название', m.client)}
+          ${row('Тип ТТ', m.type)}
+          ${row('Адрес', m.address)}
+          ${row('Контакт', m.contact)}
+          ${row('Доп. инвентарь', m.extra)}
+          ${isAdmin() ? row('Торговый', m.tp) : ''}
+
+          <div class="eq-sec">Напитки и граммажи</div>
+          ${m.drinks.length
+            ? m.drinks
+                .slice()
+                .sort((a, b) => (a.order || 9999) - (b.order || 9999))
+                .map(d => `<div class="eq-dr">
+                    <div class="eq-dr-name">${qEsc(d.name)}${d.size ? ' · ' + qEsc(d.size) + ' мл' : ''}</div>
+                    <div class="eq-dr-norms">${qEsc(eqNorms(d))}</div>
+                  </div>`).join('')
+            : '<div class="eq-dr-norms">Напитки не заданы</div>'}
+        </div>` : ''}
+      </div>`;
+  }).join('');
+}
+
+// ══ УДЕРЖАНИЕ ЭКРАНА ══════════════════════════════════════════════════════
+// Пока идёт отправка или печать, экран не должен гаснуть: при уходе в сон
+// Android начинает душить приложение и обрывает запросы на середине.
+// Разрешений не требует, работает и в браузере, и в APK.
+
+let _wakeLock  = null;
+let _wakeCount = 0;   // сколько операций сейчас требуют включённого экрана
+
+// Взять блокировку у системы. Отдельно от счётчика, чтобы можно было
+// перезапросить её после сворачивания, не сбивая счёт операций.
+async function _wakeAcquire() {
+  if (_wakeLock) return;
+  try {
+    if (navigator.wakeLock && navigator.wakeLock.request) {
+      _wakeLock = await navigator.wakeLock.request('screen');
+      // Система может отобрать блокировку сама — тогда просто забываем о ней
+      _wakeLock.addEventListener('release', () => { _wakeLock = null; });
+    }
+  } catch (e) {
+    _wakeLock = null;   // не критично: экран просто может погаснуть
+  }
+}
+
+async function wakeOn() {
+  _wakeCount++;
+  await _wakeAcquire();
+}
+
+async function wakeOff() {
+  _wakeCount = Math.max(0, _wakeCount - 1);
+  if (_wakeCount > 0) return;   // есть ещё незакрытые операции
+  try { if (_wakeLock) await _wakeLock.release(); } catch (e) {}
+  _wakeLock = null;
+}
+
+// При сворачивании блокировка слетает — возвращаясь, берём заново,
+// если операция всё ещё идёт
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && _wakeCount > 0) _wakeAcquire();
+});
+
+// ══ ОЧЕРЕДЬ ОТПРАВКИ ══════════════════════════════════════════════════════
+// Визиты копятся на телефоне и уходят пачкой по тапу на лого.
+// У каждого визита отмечается, какая из трёх частей уже записалась
+// в таблицу — при повторе недостающее досылается, а прошедшее не дублируется.
+
+const Q_KEY = 'crm_queue';
+const Q_FIELDS = ['kofe','mol','vis','shok','moroz'];
+
+function qLoad() {
+  try { return JSON.parse(localStorage.getItem(Q_KEY) || '[]'); }
+  catch (e) { return []; }
+}
+function qSave(list) {
+  localStorage.setItem(Q_KEY, JSON.stringify(list));
+  qUpdateBadge();
+}
+function qUpdateBadge() {
+  const nv = qLoad().length, ni = qiLoad().length, nf = qfLoad().length;
+  const total = nv + ni + nf;
+  const b = document.getElementById('q-badge');
+  if (b) { b.textContent = total; b.style.display = total ? '' : 'none'; }
+  const cv = document.getElementById('q-cnt-v'); if (cv) cv.textContent = nv;
+  const ci = document.getElementById('q-cnt-i'); if (ci) ci.textContent = ni;
+  const cf = document.getElementById('q-cnt-f'); if (cf) cf.textContent = nf;
+}
+
+// Собирает визит из формы в объект очереди
+function qCollectFromForm() {
+  const client = document.getElementById('visit-client').value;
+  if (!client) { showToast('Выберите клиента', true); return null; }
+
+  const di = document.getElementById('visit-date').value;
+  let ds;
+  if (di) { const [y,m,d] = di.split('-'); ds = `${d}.${m}.${y}`; }
+  else { const n = new Date(); ds = `${String(n.getDate()).padStart(2,'0')}.${String(n.getMonth()+1).padStart(2,'0')}.${n.getFullYear()}`; }
+
+  const serial = document.getElementById('visit-machine').value || '';
+  const drinks = (window._filteredDrinks || []).map((d,i) => ({
+    name: String(d.name || '').trim(),
+    size: parseInt(d.size) || 0,
+    val:  parseInt(document.getElementById('drink-'+i)?.value || '0') || 0,
+  }));
+
+  const ost = {}, zay = {};
+  Q_FIELDS.forEach(k => {
+    ost[k] = v('ost-' + k);
+    zay[k] = v('zay-' + k);
+  });
+
+  return {
+    id: 'q' + Date.now() + Math.random().toString(36).slice(2,7),
+    createdAt: Date.now(),
+    client, serial, ds,
+    tp: (clientsData.find(c => c.name === client)?.tp || CFG.name),
+    targetUrl: getClientScriptUrl(client),
+    note: document.getElementById('visit-note').value.trim(),
+    ost, zay, drinks,
+    gen: v('general-counter'),
+    eng: v('engineer-counter'),
+    sent: { visit:false, counters:false, gen:false },
+    lastError: '',
+  };
+}
+
+// ── Сборка запросов из объекта очереди ────────────────────────────────────
+function qVisitRow(q) {
+  return [q.client, q.ds, q.tp, q.note,
+          q.ost.kofe, q.ost.mol, q.ost.vis, q.ost.shok, q.ost.moroz,
+          q.zay.kofe, q.zay.mol, q.zay.vis, q.zay.shok, q.zay.moroz];
+}
+function qCounterRows(q) {
+  return (q.drinks || [])
+    .filter(d => (parseInt(d.val) || 0) > 0)
+    .map(d => [q.client, q.serial, q.ds, String(d.name).trim(), parseInt(d.size) || 0, parseInt(d.val) || 0]);
+}
+function qHasAny(obj) {
+  return Q_FIELDS.some(k => obj[k] !== '' && obj[k] !== null && parseFloat(obj[k]) > 0);
+}
+
+// Отправляет один визит. Сохраняет прогресс после каждой успешной части.
+async function qSendOne(q) {
+  const list = qLoad();
+  const cRows = qCounterRows(q);
+  const needVisit = qHasAny(q.ost) || qHasAny(q.zay) || cRows.length > 0;
+
+  const persist = () => {
+    const cur = qLoad();
+    const i = cur.findIndex(x => x.id === q.id);
+    if (i >= 0) { cur[i] = q; qSave(cur); }
+  };
+
+  if (needVisit && !q.sent.visit) {
+    await scriptPost({ action:'addVisit', row: qVisitRow(q) }, 1, 25000, q.targetUrl);
+    q.sent.visit = true; persist();
+  }
+  if (cRows.length && !q.sent.counters) {
+    await scriptPost({ action:'addCounters', rows: cRows }, 1, 45000, q.targetUrl);
+    q.sent.counters = true; persist();
+  }
+  if ((q.gen || q.eng) && !q.sent.gen) {
+    await scriptPost({ action:'addGenCounters', row:[q.client, q.serial, q.ds, q.gen||'', q.eng||''] }, 1, 25000, q.targetUrl);
+    q.sent.gen = true; persist();
+  }
+  return true;
+}
+
+// Отправляет всю очередь. Успешные удаляются, упавшие остаются с пометкой.
+async function _qSendAll_inner(silent) {
+  let list = qLoad();
+  if (!list.length) return true;
+
+  let ok = 0, fail = 0, busyStop = false;
+  for (const q of list) {
+    try {
+      setStatus(`Отправка визитов: ${ok + fail + 1} из ${list.length}...`);
+      await qSendOne(q);
+      ok++;
+      const cur = qLoad().filter(x => x.id !== q.id);
+      qSave(cur);
+    } catch (e) {
+      fail++;
+      const cur = qLoad();
+      const i = cur.findIndex(x => x.id === q.id);
+      if (i >= 0) { cur[i].lastError = e.message || 'ошибка отправки'; qSave(cur); }
+      // Таблица занята — остальные тоже не пройдут, не мучаем сеть
+      if (e.busy) { busyStop = true; break; }
+    }
+  }
+  qRender();
+  if (!silent) {
+    if (fail === 0) showToast(`✓ Отправлено визитов: ${ok}`);
+    else if (busyStop) showToast('Таблица занята бухгалтером. Данные сохранены, отправьте позже', true);
+    else showToast(`Отправлено ${ok}, не прошло ${fail}`, true);
+  }
+  return fail === 0;
+}
+
+// ── Отрисовка вкладки ─────────────────────────────────────────────────────
+function qRender() {
+  const box = document.getElementById('q-list');
+  if (!box) return;
+  const list = qLoad();
+  qUpdateBadge();
+
+  if (!list.length) {
+    box.innerHTML = '<div class="q-empty">Нет отложенных визитов.<br>Заполните визит и нажмите «Сохранить визит».</div>';
+    return;
+  }
+
+  let html = '<div class="q-bar"><button onclick="qSendAllClick()">Отправить все (' + list.length + ')</button></div>';
+
+  list.forEach(q => {
+    const cnt = qCounterRows(q).length;
+    const parts = [];
+    if (cnt) parts.push('счётчиков: ' + cnt);
+    if (qHasAny(q.ost)) parts.push('остатки');
+    if (qHasAny(q.zay)) parts.push('заявка');
+    if (q.gen || q.eng) parts.push('общий счётчик');
+    const done = [];
+    if (q.sent.visit) done.push('визит');
+    if (q.sent.counters) done.push('счётчики');
+    if (q.sent.gen) done.push('общий');
+
+    html += `
+      <div class="q-card ${q.lastError ? 'q-bad' : ''}" id="qc-${q.id}">
+        <div class="q-head" onclick="qToggle('${q.id}')">
+          <div class="q-head-main">
+            <div class="q-title">${qEsc(q.client)}</div>
+            <div class="q-sub">${q.ds}${q.serial ? ' · ' + qEsc(q.serial) : ''}${parts.length ? ' · ' + parts.join(', ') : ''}</div>
+          </div>
+          <div class="q-chev" id="qch-${q.id}">▾</div>
+        </div>
+        <div class="q-body" id="qb-${q.id}" style="display:none">
+          ${q.lastError ? '<div class="q-err">Не отправлено: ' + qEsc(q.lastError) + '</div>' : ''}
+          ${done.length ? '<div class="q-ok">Уже записано в таблицу: ' + done.join(', ') + '. Повтор их не продублирует.</div>' : ''}
+
+          <div class="q-sec">Дата</div>
+          <div class="q-fld"><input type="text" id="qf-ds-${q.id}" value="${q.ds}" placeholder="ДД.ММ.ГГГГ"></div>
+
+          <div class="q-sec">Остатки у клиента</div>
+          <div class="q-grid">
+            ${Q_FIELDS.map(k => `<div class="q-fld"><label>${qLbl(k)}</label><input type="number" inputmode="decimal" step="0.001" id="qf-ost-${k}-${q.id}" value="${q.ost[k]}"></div>`).join('')}
+          </div>
+
+          <div class="q-sec">Заявка</div>
+          <div class="q-grid">
+            ${Q_FIELDS.map(k => `<div class="q-fld"><label>${qLbl(k)}</label><input type="number" inputmode="decimal" step="0.001" id="qf-zay-${k}-${q.id}" value="${q.zay[k]}"></div>`).join('')}
+          </div>
+
+          ${(q.drinks && q.drinks.length) ? '<div class="q-sec">Счётчики напитков</div>' +
+            '<div class="q-por-hint">Справа от показания — порции с прошлого визита. Предварительно, точно посчитает таблица.</div>' +
+            q.drinks.map((d,i) => `<div class="q-drink"><span>${qEsc(d.name)}${d.size ? ' · ' + d.size + ' мл' : ''}</span><span class="q-por" id="qp-${q.id}-${i}"></span><input type="number" inputmode="numeric" id="qf-dr-${i}-${q.id}" value="${d.val}" oninput="qRecalcPortions('${q.id}')"></div>`).join('') +
+            `<div class="q-por-tot"><div class="l">Всего порций</div><div class="r" id="qp-tot-${q.id}">—</div></div>` : ''}
+
+          <div class="q-sec">Общие счётчики</div>
+          <div class="q-grid">
+            <div class="q-fld"><label>Общий</label><input type="number" inputmode="numeric" id="qf-gen-${q.id}" value="${q.gen}"></div>
+            <div class="q-fld"><label>Промежуточный</label><input type="number" inputmode="numeric" id="qf-eng-${q.id}" value="${q.eng}"></div>
+          </div>
+
+          <div class="q-sec">Пожелание</div>
+          <div class="q-fld"><textarea rows="2" id="qf-note-${q.id}">${qEsc(q.note)}</textarea></div>
+
+          <div class="q-acts">
+            <button class="q-save" onclick="qSaveEdit('${q.id}')">Сохранить</button>
+            <button class="q-send" onclick="qSendOneClick('${q.id}')">Отправить</button>
+            <button class="q-del"  onclick="qDelete('${q.id}')">Удалить</button>
+          </div>
+          <button class="btn-hold" onclick="qPrintPortions('${q.id}')">Печать сводки по порциям</button>
+        </div>
+      </div>`;
+  });
+
+  box.innerHTML = html;
+  list.forEach(q => qRecalcPortions(q.id));
+}
+
+// "30.07.2026" → "20260730" для сравнения дат как строк
+function qDateKey(ds) {
+  const m = String(ds || '').match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+  return m ? (m[3] + m[2] + m[1]) : '';
+}
+
+// Предыдущее показание счётчика по этой машине и напитку.
+// Повторяет логику MAXIFS из таблицы: максимум за дату СТРОГО раньше визита.
+// Учитывает и уже отложенные визиты — если их два подряд по одной машине,
+// второй считается от первого, как потом посчитает и таблица.
+function qPrevCounterVal(q, d, queueList) {
+  const dk = qDateKey(q.ds);
+  if (!dk) return null;
+  const cl = String(q.client || '').trim();
+  const sr = String(q.serial || '').trim();
+  const nm = String(d.name   || '').trim();
+  const sz = parseInt(d.size) || 0;
+  let best = null;
+
+  (window._allCounters || []).forEach(r => {
+    if (String(r[0] || '').trim() !== cl) return;
+    if (String(r[1] || '').trim() !== sr) return;
+    if (String(r[3] || '').trim() !== nm) return;
+    if ((parseInt(r[4]) || 0) !== sz) return;
+    if (qDateKey(r[2]) >= dk) return;
+    const v = parseFloat(r[5]);
+    if (!isNaN(v) && (best === null || v > best)) best = v;
+  });
+
+  (queueList || []).forEach(o => {
+    if (o.id === q.id) return;
+    if (String(o.client || '').trim() !== cl) return;
+    if (String(o.serial || '').trim() !== sr) return;
+    const odk = qDateKey(o.ds);
+    if (!odk || odk >= dk) return;
+    (o.drinks || []).forEach(od => {
+      if (String(od.name || '').trim() !== nm) return;
+      if ((parseInt(od.size) || 0) !== sz) return;
+      const v = parseFloat(od.val);
+      if (!isNaN(v) && v > 0 && (best === null || v > best)) best = v;
+    });
+  });
+
+  return best;
+}
+
+// Пересчитывает порции в карточке. Вызывается при вводе и после отрисовки.
+function qRecalcPortions(id) {
+  const list = qLoad();
+  const q = list.find(x => x.id === id);
+  if (!q) return;
+
+  let total = 0, unknown = 0;
+  (q.drinks || []).forEach((d, i) => {
+    const el  = document.getElementById(`qp-${id}-${i}`);
+    const inp = document.getElementById(`qf-dr-${i}-${id}`);
+    if (!el) return;
+    const cur = parseInt(inp && inp.value) || 0;
+    if (!cur) { el.textContent = ''; el.className = 'q-por'; return; }
+
+    const prev = qPrevCounterVal(q, d, list);
+    if (prev === null) { el.textContent = 'нов.'; el.className = 'q-por'; unknown++; return; }
+
+    const delta = cur - prev;
+    total += delta;
+    el.textContent = delta;
+    el.className = 'q-por ' + (delta < 0 ? 'bad' : 'ok');
+  });
+
+  const tot = document.getElementById('qp-tot-' + id);
+  if (tot) tot.textContent = total + (unknown ? ' + ?' : '');
+}
+
+// ── Порции прямо в форме визита ───────────────────────────────────────────
+// Собирает из полей формы объект того же вида, что лежит в очереди,
+// и считает тем же qPrevCounterVal — чтобы цифры совпадали.
+function vfRecalcPortions() {
+  const clEl = document.getElementById('visit-client');
+  if (!clEl) return;
+  const client = clEl.value || '';
+  const serial = document.getElementById('visit-machine')?.value || '';
+
+  const di = document.getElementById('visit-date')?.value;
+  let ds;
+  if (di) { const [y,m,d] = di.split('-'); ds = `${d}.${m}.${y}`; }
+  else { const n = new Date(); ds = `${String(n.getDate()).padStart(2,'0')}.${String(n.getMonth()+1).padStart(2,'0')}.${n.getFullYear()}`; }
+
+  const pseudo = { id: '__form__', client, serial, ds, drinks: [] };
+  const queue  = qLoad();
+  const drinks = window._filteredDrinks || [];
+
+  let total = 0, unknown = 0;
+  drinks.forEach((d, i) => {
+    const el  = document.getElementById('dp-' + i);
+    const inp = document.getElementById('drink-' + i);
+    if (!el) return;
+    const cur = parseInt(inp && inp.value) || 0;
+    if (!cur || !client) { el.textContent = ''; el.className = 'q-por'; return; }
+
+    const prev = qPrevCounterVal(pseudo, d, queue);
+    if (prev === null) { el.textContent = 'нов.'; el.className = 'q-por'; unknown++; return; }
+
+    const delta = cur - prev;
+    total += delta;
+    el.textContent = delta;
+    el.className = 'q-por ' + (delta < 0 ? 'bad' : 'ok');
+  });
+
+  const tot = document.getElementById('dp-total');
+  if (tot) tot.textContent = drinks.length ? (total + (unknown ? ' + ?' : '')) : '—';
+}
+
+function qLbl(k) {
+  return { kofe:'Кофе', mol:'Молоко', vis:'Виски', shok:'Шоколад', moroz:'Мороженое' }[k] || k;
+}
+function qEsc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function qToggle(id) {
+  const b = document.getElementById('qb-' + id);
+  const c = document.getElementById('qch-' + id);
+  if (!b) return;
+  const open = b.style.display !== 'none';
+  b.style.display = open ? 'none' : '';
+  if (c) c.textContent = open ? '▾' : '▴';
+}
+
+// ── Действия ──────────────────────────────────────────────────────────────
+function holdVisit() {
+  const q = qCollectFromForm();
+  if (!q) return;
+  const cRows = qCounterRows(q);
+  if (!qHasAny(q.ost) && !qHasAny(q.zay) && !cRows.length && !q.gen && !q.eng) {
+    showToast('Визит пустой — нечего сохранять', true); return;
+  }
+  const list = qLoad();
+  list.push(q);
+  qSave(list);
+  showToast('✓ Сохранено. Визитов к отправке: ' + list.length);
+
+  const savedClient  = document.getElementById('visit-client').value;
+  const savedMachine = document.getElementById('visit-machine').value;
+  resetForm();
+  if (savedClient) {
+    document.getElementById('visit-client').value = savedClient;
+    onClientChange();
+    setTimeout(() => {
+      const m = document.getElementById('visit-machine');
+      if (m && savedMachine) m.value = savedMachine;
+      onMachineChange();
+    }, 100);
+  }
+}
+
+function qSaveEdit(id) {
+  const list = qLoad();
+  const q = list.find(x => x.id === id);
+  if (!q) return;
+  const g = sel => document.getElementById(sel)?.value ?? '';
+  const ds = g('qf-ds-' + id).trim();
+  if (!/^\d{2}\.\d{2}\.\d{4}$/.test(ds)) { showToast('Дата должна быть в формате ДД.ММ.ГГГГ', true); return; }
+  q.ds = ds;
+  Q_FIELDS.forEach(k => {
+    q.ost[k] = g(`qf-ost-${k}-${id}`);
+    q.zay[k] = g(`qf-zay-${k}-${id}`);
+  });
+  (q.drinks || []).forEach((d,i) => { d.val = parseInt(g(`qf-dr-${i}-${id}`)) || 0; });
+  q.gen  = g('qf-gen-' + id);
+  q.eng  = g('qf-eng-' + id);
+  q.note = g('qf-note-' + id);
+  qSave(list);
+  qRender();
+  showToast('Изменения сохранены');
+}
+
+function qDelete(id) {
+  const q = qLoad().find(x => x.id === id);
+  const warn = q && (q.sent.visit || q.sent.counters || q.sent.gen)
+    ? '\n\nЧасть данных уже записана в таблицу — она там останется.'
+    : '';
+  if (!confirm('Удалить этот визит из очереди?' + warn)) return;
+  qSave(qLoad().filter(x => x.id !== id));
+  qRender();
+}
+
+async function _qSendOneClick_inner(id) {
+  const list = qLoad();
+  const q = list.find(x => x.id === id);
+  if (!q) return;
+  try {
+    setStatus('Отправка визита...');
+    await qSendOne(q);
+    qSave(qLoad().filter(x => x.id !== id));
+    showToast('✓ Визит отправлен');
+  } catch (e) {
+    const cur = qLoad();
+    const i = cur.findIndex(x => x.id === id);
+    if (i >= 0) { cur[i].lastError = e.message || 'ошибка отправки'; qSave(cur); }
+    showToast('Не отправилось: ' + e.message, true);
+  }
+  qRender();
+  setStatus('');
+}
+
+async function qSendAllClick() { await qSendAll(false); setStatus(''); }
+
+// Тап по лого: сначала отправляем накопленное, потом тянем свежие данные
+// Тап по лого — ТОЛЬКО загрузка свежих данных из таблицы в приложение.
+// Наверх ничего не уходит: отправка делается кнопками во вкладке «Отправка».
+async function syncAll() {
+  await fetchAllData();
+}
+
+// ══ ОЧЕРЕДЬ НАКЛАДНЫХ ═════════════════════════════════════════════════════
+// Накладные копятся отдельно от визитов и отправляются отдельной кнопкой.
+// Редактированию не подлежат: чек уже напечатан и отдан клиенту,
+// расхождение бумаги с таблицей недопустимо. Только удаление целиком.
+
+const QI_KEY = 'crm_queue_inv';
+
+function qiLoad() {
+  try { return JSON.parse(localStorage.getItem(QI_KEY) || '[]'); }
+  catch (e) { return []; }
+}
+function qiSave(list) {
+  localStorage.setItem(QI_KEY, JSON.stringify(list));
+  qUpdateBadge();
+}
+// ══ ТЕСТОВАЯ ПАЧКА НАКЛАДНЫХ ═══════════════════════════════════════════════
+// Долгое нажатие (0.8 сек) на заголовок «Накладные» кладёт в очередь
+// пачку фиктивных записей — только на телефоне, в таблицу ничего
+// не уходит, пока не нажать «Отправить». Нужно, чтобы проверять
+// печать ленты на объёме, не заполняя вручную десятки настоящих
+// накладных и не трогая реальную таблицу.
+
+let _qiTestTimer = null;
+
+function qiTestHoldStart() {
+  _qiTestTimer = setTimeout(qiTestGenerate, 800);
+}
+function qiTestHoldEnd() {
+  if (_qiTestTimer) { clearTimeout(_qiTestTimer); _qiTestTimer = null; }
+}
+
+function qiTestGenerate() {
+  const count = prompt('Сколько тестовых чеков напечатать?\n\n' +
+                        'Это НЕ уходит в таблицу и не попадает в очередь —\n' +
+                        'только печать, для проверки принтера на объёме.', '20');
+  const n = parseInt(count, 10);
+  if (!n || n < 1) return;
+
+  const n2 = new Date();
+  const ds = String(n2.getDate()).padStart(2,'0') + '.' +
+             String(n2.getMonth()+1).padStart(2,'0') + '.' + n2.getFullYear();
+  const goods = ['CLASSIC', 'МОЛОКО', 'ВИСКИ', 'ШОКОЛАД', 'МОРОЖЕННОЕ', 'САХАР'];
+
+  // Список только в памяти — в localStorage не пишется, в очередь не
+  // попадает, scriptPost не вызывается. Единственный путь этих данных —
+  // прямиком в escposBundle* на печать.
+  const fakeList = [];
+  for (let i = 0; i < n; i++) {
+    const noGoods = (i % 4 === 3);   // каждая четвёртая — без товара
+    const items = noGoods ? [] : [1, 2].map(() => {
+      const name = goods[Math.floor(Math.random()*goods.length)];
+      const qty  = 1 + Math.floor(Math.random()*5);
+      const price = 500 + Math.floor(Math.random()*500);
+      return { name, unit: '1 кг', qty, price, sum: qty*price };
+    });
+    const total = items.reduce((s2,it) => s2+it.sum, 0);
+
+    fakeList.push({ inv: {
+      tp: CFG.name, tpLabel: (CFG.label || CFG.name) + ' [ТЕСТ]',
+      client: 'ТЕСТ Клиент ' + (i+1),
+      date: ds, time: String(9+i%10).padStart(2,'0')+':'+String((i*7)%60).padStart(2,'0'),
+      items, total: total.toFixed(2),
+      fact: noGoods ? 500 : (total > 0 && i % 3 === 0 ? total : ''),
+      otsr: noGoods ? '' : (i % 3 === 1 ? total : ''),
+      service: i % 5 === 0 ? 100 : '',
+      card: '', note: noGoods ? 'тестовая — сбор денег без товара' : '',
+    }});
+  }
+
+  showToast(`Тестовая пачка: ${n} чеков. В таблицу не уходит.`);
+  showDayBundle(fakeList, 0);   // та же форма, что и после реальной отправки
+}
+
+function qNum(x) { return parseFloat(x) || 0; }
+function qMoney(x) { return qNum(x).toFixed(2); }
+
+// Считает 4 суммы отдельно + «на руках» по списку накладных
+function qiTotals(list) {
+  const t = { total:0, fact:0, otsr:0, service:0, card:0 };
+  list.forEach(r => {
+    const inv = r.inv || r;
+    t.total   += qNum(inv.total);
+    t.fact    += qNum(inv.fact);
+    t.otsr    += qNum(inv.otsr);
+    t.service += qNum(inv.service);
+    t.card    += qNum(inv.card);
+  });
+  t.hand = t.fact + t.service;
+  return t;
+}
+
+// Сводит позиции всех накладных в один список по наименованию
+function qiAggItems(list) {
+  const agg = {};
+  list.forEach(r => {
+    const inv = r.inv || r;
+    (inv.items || []).forEach(it => {
+      const key = String(it.name) + '|' + String(it.unit || '');
+      if (!agg[key]) agg[key] = { name: it.name, unit: it.unit || '', qty: 0, sum: 0 };
+      agg[key].qty += qNum(it.qty);
+      agg[key].sum += qNum(it.sum);
+    });
+  });
+  return Object.values(agg).sort((a,b) => b.sum - a.sum);
+}
+
+function holdInvoice() {
+  const inv = collectInvoiceRow();
+  if (!inv) return;
+  const list = qiLoad();
+  list.push({
+    id: 'i' + Date.now() + Math.random().toString(36).slice(2,7),
+    createdAt: Date.now(),
+    targetUrl: getInvoiceUrl(),
+    inv,
+    lastError: '',
+  });
+  qiSave(list);
+  showToast('✓ Сохранено. Накладных к отправке: ' + list.length);
+  showInvoiceReceipt(inv);   // чек показываем сразу — его нужно печатать на месте
+  resetInvoiceForm();
+}
+
+async function _qiSendAll_inner() {
+  const list = qiLoad();
+  if (!list.length) { showToast('Очередь накладных пуста'); return; }
+
+  const done = [];
+  let fail = 0, busyStop = false;
+  for (let i = 0; i < list.length; i++) {
+    const r = list[i];
+    try {
+      setStatus(`Отправка накладных: ${i+1} из ${list.length}...`);
+      // Ссылку берём актуальную на момент отправки, а не запомненную при
+      // откладывании — иначе смена развёртывания намертво подвесит очередь
+      const invUrl = getInvoiceUrl() || r.targetUrl;
+      if (!invUrl) throw new Error('Не задана ссылка на таблицу накладных в config.js');
+      await scriptPost({ action:'addInvoice', invoice: r.inv }, 1, 25000, invUrl);
+      done.push(r);
+      qiSave(qiLoad().filter(x => x.id !== r.id));
+    } catch (e) {
+      fail++;
+      const cur = qiLoad();
+      const k = cur.findIndex(x => x.id === r.id);
+      if (k >= 0) { cur[k].lastError = e.message || 'ошибка отправки'; qiSave(cur); }
+      if (e.busy) { busyStop = true; break; }
+    }
+  }
+  setStatus('');
+  qiRender();
+
+  // Реальное число неотправленных — не только те, что упали с ошибкой,
+  // но и те, до которых цикл не дошёл из-за busyStop. Раньше эта разница
+  // нигде не считалась, и лента молчала про накладные, оставшиеся в очереди.
+  const notSent = list.length - done.length;
+
+  if (busyStop) {
+    showToast(`Таблица занята бухгалтером. Отправлено ${done.length} из ${list.length}, ` +
+              `осталось ${notSent} — отправьте повторно, когда таблица освободится`, true);
+  } else if (notSent) {
+    showToast(`Отправлено ${done.length}, не прошло ${notSent}`, true);
+  }
+
+  if (done.length) {
+    // Сохраняем отправленные — если печать сорвётся, ленту можно повторить
+    qiSentSave(done);
+    showDayBundle(done, notSent);
+  } else {
+    showToast('Ни одна накладная не отправилась', true);
+  }
+}
+
+function qiRender() {
+  const totBox = document.getElementById('q-inv-totals');
+  const box    = document.getElementById('q-inv-list');
+  if (!box || !totBox) return;
+  const list = qiLoad();
+
+  if (!list.length) {
+    // Очередь пуста, но лента за день могла не допечататься
+    const sent = qiSentLoad();
+    totBox.innerHTML = sent.length
+      ? `<div class="q-bar"><button onclick="qiReprintBundle()">Повторить печать ленты (${sent.length})</button></div>`
+      : '';
+    box.innerHTML = '<div class="q-empty">Нет отложенных накладных.<br>Заполните накладную и нажмите «Сохранить накладную».</div>';
+    return;
+  }
+
+  const t = qiTotals(list);
+  totBox.innerHTML = `
+    <div class="q-tot">
+      <div class="q-tot-row"><div class="l">Отсрочка платежа</div><div class="r">${qMoney(t.otsr)}</div></div>
+      <div class="q-tot-row"><div class="l">Оплата на карту</div><div class="r">${qMoney(t.card)}</div></div>
+      <div class="q-tot-row"><div class="l">Сервис</div><div class="r">${qMoney(t.service)}</div></div>
+      <div class="q-tot-row"><div class="l">Факт. платёж</div><div class="r">${qMoney(t.fact)}</div></div>
+      <div class="q-tot-row q-tot-hand"><div class="l">На руках</div><div class="r">${qMoney(t.hand)}</div></div>
+    </div>
+    <div class="q-bar"><button onclick="qiSendAll()">Отправить накладные (${list.length})</button></div>`;
+
+  box.innerHTML = list.map(r => {
+    const inv = r.inv;
+    const pay = [];
+    if (qNum(inv.otsr))    pay.push(`<div class="q-inv-chip">Отсрочка <b>${qMoney(inv.otsr)}</b></div>`);
+    if (qNum(inv.card))    pay.push(`<div class="q-inv-chip">Карта <b>${qMoney(inv.card)}</b></div>`);
+    if (qNum(inv.service)) pay.push(`<div class="q-inv-chip">Сервис <b>${qMoney(inv.service)}</b></div>`);
+    if (qNum(inv.fact))    pay.push(`<div class="q-inv-chip">Факт <b>${qMoney(inv.fact)}</b></div>`);
+    // Без товара сумма накладной 0 — показываем сумму фактически
+    // собранных денег, иначе строка выглядела бы как «ничего не привезли»
+    const hasItems = inv.items && inv.items.length > 0;
+    const dispSum  = hasItems ? inv.total
+                               : (qNum(inv.fact)+qNum(inv.otsr)+qNum(inv.service)+qNum(inv.card));
+
+    return `
+      <div class="q-inv ${r.lastError ? 'q-bad' : ''}">
+        <div class="q-inv-top">
+          <div class="q-inv-cl">${qEsc(inv.client)}</div>
+          <div class="q-inv-sum">${qMoney(dispSum)}</div>
+        </div>
+        <div class="q-inv-date">${inv.date} · ${inv.time}</div>
+        <div class="q-inv-items">
+          ${(inv.items||[]).map(it => `<div class="q-inv-it"><span>${qEsc(it.name)}</span>` +
+            `<span><b style="color:var(--text)">${(+it.qty)}</b> × ${qEsc(it.unit)} · ` +
+            `${qMoney(it.price)} = <b style="color:var(--text)">${qMoney(it.sum)}</b></span></div>`).join('')}
+        </div>
+        ${pay.length ? '<div class="q-inv-pay">' + pay.join('') + '</div>' : ''}
+        ${r.lastError ? '<div class="q-err">Не отправлено: ' + qEsc(r.lastError) + '</div>' : ''}
+        <button class="btn-hold" onclick="qiPrint('${r.id}')">Напечатать ещё раз</button>
+      </div>`;
+  }).join('');
+}
+
+// ══ ГСМ И ДОПОЛНИТЕЛЬНЫЕ РАСХОДЫ ══════════════════════════════════════════
+// Копятся отдельно от визитов и накладных, уходят в таблицу накладных,
+// лист «ГСМ и др.»: № | Дата | ГСМ | Доп. расход | Примечание
+
+const QF_KEY = 'crm_queue_fuel';
+
+function qfLoad() {
+  try { return JSON.parse(localStorage.getItem(QF_KEY) || '[]'); }
+  catch (e) { return []; }
+}
+function qfSave(list) {
+  localStorage.setItem(QF_KEY, JSON.stringify(list));
+  qUpdateBadge();
+}
+
+function qfAdd() {
+  const di = document.getElementById('f-date').value;
+  let ds;
+  if (di) { const [y,m,d] = di.split('-'); ds = `${d}.${m}.${y}`; }
+  else { const n = new Date(); ds = `${String(n.getDate()).padStart(2,'0')}.${String(n.getMonth()+1).padStart(2,'0')}.${n.getFullYear()}`; }
+
+  const fuel  = qNum(document.getElementById('f-fuel').value);
+  const extra = qNum(document.getElementById('f-extra').value);
+  const note  = document.getElementById('f-note').value.trim();
+
+  if (!fuel && !extra) { showToast('Введите сумму ГСМ или доп. расхода', true); return; }
+  // Доп. расход без пояснения потом не разобрать — ни торговому, ни бухгалтеру
+  if (extra && !note)  { showToast('Укажите, за что доп. расход', true); return; }
+
+  const list = qfLoad();
+  list.push({
+    id: 'f' + Date.now() + Math.random().toString(36).slice(2,7),
+    uid: 'fuel' + Date.now() + Math.random().toString(36).slice(2,8),
+    createdAt: Date.now(),
+    ds, fuel, extra, note,
+    lastError: '',
+  });
+  qfSave(list);
+
+  document.getElementById('f-fuel').value  = '';
+  document.getElementById('f-extra').value = '';
+  document.getElementById('f-note').value  = '';
+  qfRender();
+  showToast('✓ Сохранено. Записей к отправке: ' + list.length);
+}
+
+function qfDelete(id) {
+  if (!confirm('Удалить запись?')) return;
+  qfSave(qfLoad().filter(x => x.id !== id));
+  qfRender();
+}
+
+async function _qfSendAll_inner() {
+  const list = qfLoad();
+  if (!list.length) { showToast('Нет записей для отправки'); return; }
+
+  let ok = 0, fail = 0, busyStop = false;
+  for (let i = 0; i < list.length; i++) {
+    const r = list[i];
+    try {
+      setStatus(`Отправка расходов: ${i+1} из ${list.length}...`);
+      const url = getInvoiceUrl();
+      if (!url) throw new Error('Не задана ссылка на таблицу накладных');
+      await scriptPost({ action:'addFuel', row: {
+        uid: r.uid, date: r.ds, fuel: r.fuel || '', extra: r.extra || '', note: r.note || ''
+      }}, 1, 25000, url);
+      ok++;
+      qfSave(qfLoad().filter(x => x.id !== r.id));
+    } catch (e) {
+      fail++;
+      const cur = qfLoad();
+      const k = cur.findIndex(x => x.id === r.id);
+      if (k >= 0) { cur[k].lastError = e.message || 'ошибка отправки'; qfSave(cur); }
+      if (e.busy) { busyStop = true; break; }
+    }
+  }
+  setStatus('');
+  qfRender();
+  if (fail === 0) showToast(`✓ Отправлено записей: ${ok}`);
+  else if (busyStop) showToast('Таблица занята бухгалтером. Записи сохранены, отправьте позже', true);
+  else showToast(`Отправлено ${ok}, не прошло ${fail}`, true);
+}
+
+function qfRender() {
+  const totBox = document.getElementById('q-fuel-totals');
+  const box    = document.getElementById('q-fuel-list');
+  if (!box || !totBox) return;
+
+  // Дата по умолчанию — сегодня
+  const dEl = document.getElementById('f-date');
+  if (dEl && !dEl.value) {
+    const n = new Date(), p = x => String(x).padStart(2,'0');
+    dEl.value = `${n.getFullYear()}-${p(n.getMonth()+1)}-${p(n.getDate())}`;
+  }
+
+  const list = qfLoad();
+  qUpdateBadge();
+
+  if (!list.length) {
+    totBox.innerHTML = '';
+    box.innerHTML = '<div class="q-empty">Нет сохранённых записей.</div>';
+    return;
+  }
+
+  let tFuel = 0, tExtra = 0;
+  list.forEach(r => { tFuel += qNum(r.fuel); tExtra += qNum(r.extra); });
+
+  totBox.innerHTML = `
+    <div class="q-tot">
+      <div class="q-tot-row"><div class="l">ГСМ</div><div class="r">${qMoney(tFuel)}</div></div>
+      <div class="q-tot-row"><div class="l">Доп. расходы</div><div class="r">${qMoney(tExtra)}</div></div>
+      <div class="q-tot-row q-tot-hand"><div class="l">Всего</div><div class="r">${qMoney(tFuel + tExtra)}</div></div>
+    </div>
+    <div class="q-bar"><button onclick="qfSendAll()">Отправить записи (${list.length})</button></div>`;
+
+  box.innerHTML = list.map(r => `
+    <div class="q-inv ${r.lastError ? 'q-bad' : ''}">
+      <div class="q-inv-top">
+        <div class="q-inv-cl">${r.ds}</div>
+        <div class="q-inv-sum">${qMoney(qNum(r.fuel) + qNum(r.extra))}</div>
+      </div>
+      <div class="q-inv-pay">
+        ${qNum(r.fuel)  ? `<div class="q-inv-chip">ГСМ <b>${qMoney(r.fuel)}</b></div>` : ''}
+        ${qNum(r.extra) ? `<div class="q-inv-chip">Доп. <b>${qMoney(r.extra)}</b></div>` : ''}
+      </div>
+      ${r.note ? `<div class="q-inv-date" style="margin-top:8px">${qEsc(r.note)}</div>` : ''}
+      ${r.lastError ? `<div class="q-err">Не отправлено: ${qEsc(r.lastError)}</div>` : ''}
+      <button class="q-inv-del" style="width:100%;margin-top:12px;background:transparent;border:1px solid var(--danger);border-radius:10px;padding:10px;color:var(--danger);font-family:var(--font-head);font-size:11px;font-weight:700;cursor:pointer" onclick="qfDelete('${r.id}')">Удалить</button>
+    </div>`).join('');
+}
+
+// ── Переключение подвкладок ───────────────────────────────────────────────
+let _qPane = 'v';
+function qSwitch(which) {
+  _qPane = which;
+  ['v','i','f'].forEach(k => {
+    const pane = document.getElementById('q-pane-' + k);
+    const btn  = document.getElementById('qsub-' + k);
+    if (pane) pane.style.display = (k === which) ? '' : 'none';
+    if (btn)  btn.classList.toggle('active', k === which);
+  });
+  if (which === 'v') qRender();
+  else if (which === 'i') qiRender();
+  else qfRender();
+}
+function qRenderAll() {
+  qUpdateBadge();
+  if (_qPane === 'v') qRender();
+  else if (_qPane === 'i') qiRender();
+  else qfRender();
+}
 
 // Текущий пользователь
 let CURRENT_USER = null; // { key, pass, role, label, tp }
@@ -681,101 +2029,52 @@ function getUserRole() { return CURRENT_USER ? CURRENT_USER.role : 'agent'; }
 function isAdmin()     { return getUserRole() === 'admin'; }
 function isTech()      { return getUserRole() === 'tech'; }
 function isAgent()     { return getUserRole() === 'agent'; }
-// ══ CONFIG ════════════════════════════════════════════════════════════════
-let CFG = { name: '', scriptUrl: '', adminUrls: [] };
+// ══ CONFIG (версия для iOS-справочника) ═════════════════════════════════
+// Без паролей и без config.js: единственное, что нужно, — ссылка на
+// общую таблицу, вставленная вручную. Она хранится только в памяти
+// этого телефона (localStorage), в самой странице секретов нет.
+let CFG = { name: 'admin', userKey: 'admin', role: 'admin', label: 'Админ', scriptUrl: '', adminUrls: [] };
 
-// Показывает/скрывает поля скриптов в зависимости от роли
-function onCfgUserChange() {
-  const key  = document.getElementById('cfg-name').value;
-  const user = USERS[key];
-  const isAdm = user && user.role === 'admin';
-  document.getElementById('cfg-url-field').style.display    = isAdm ? 'none' : '';
-  document.getElementById('cfg-admin-urls').style.display   = isAdm ? ''     : 'none';
-}
+const IOS_URL_KEY = 'ios_admin_url';
 
 function loadConfig() {
-  const s = localStorage.getItem('crm_cfg');
-  if (s) {
-    CFG = JSON.parse(s);
-    if (CFG.userKey && USERS[CFG.userKey]) {
-      CURRENT_USER = { key: CFG.userKey, ...USERS[CFG.userKey] };
-    }
-    if (isAdmin()) {
-      // Восстанавливаем URL-ы скриптов в поля
-      (CFG.adminUrls || []).forEach((url, i) => {
-        const el = document.getElementById('cfg-admin-url-'+i);
-        if (el) el.value = url;
-      });
-      if (CFG.adminUrls && CFG.adminUrls.length) { startApp(); return true; }
-    } else {
-      const urlInp = document.getElementById('cfg-script-url');
-      if (urlInp && CFG.scriptUrl) {
-        urlInp.value = CFG.scriptUrl;
-        const urlField = document.getElementById('cfg-url-field');
-        if (urlField) urlField.style.display = 'none';
-      }
-      if (CFG.name && CFG.scriptUrl) { startApp(); return true; }
-    }
-  }
-  return false;
+  const saved = localStorage.getItem(IOS_URL_KEY);
+  if (!saved) return false;
+
+  CFG = { name: 'admin', userKey: 'admin', role: 'admin', label: 'Админ',
+          scriptUrl: saved, adminUrls: [], version: APP_VERSION };
+  CURRENT_USER = { key: 'admin', role: 'admin', label: 'Админ', tp: null };
+  startApp();
+  return true;
 }
 
 function saveConfig() {
-  const userKey  = document.getElementById('cfg-name').value.trim();
-  const password = document.getElementById('cfg-password').value;
-  const errEl    = document.getElementById('cfg-error');
+  const url   = document.getElementById('cfg-script-url').value.trim();
+  const errEl = document.getElementById('cfg-error');
 
-  if (!userKey) { errEl.textContent='Выберите пользователя из списка'; errEl.style.display='block'; return; }
-  if (!password) { errEl.textContent='Введите пароль'; errEl.style.display='block'; return; }
-
-  const user = USERS[userKey];
-  if (!user || user.pass !== password) {
-    errEl.textContent = '❌ Неверный пароль';
+  if (!url) { errEl.textContent = 'Вставьте ссылку на таблицу'; errEl.style.display = 'block'; return; }
+  if (url.indexOf('https://script.google.com') !== 0) {
+    errEl.textContent = 'Похоже, это не ссылка на Apps Script — проверьте, что скопировали правильный адрес (начинается с https://script.google.com)';
     errEl.style.display = 'block';
-    document.getElementById('cfg-password').value = '';
     return;
   }
 
   errEl.style.display = 'none';
-  CURRENT_USER = { key: userKey, ...user };
+  localStorage.setItem(IOS_URL_KEY, url);
 
-  if (user.role === 'admin') {
-    // Собираем все заполненные URL скриптов
-    const adminUrls = [];
-    for (let i = 0; i < 5; i++) {
-      const u = (document.getElementById('cfg-admin-url-'+i)?.value || '').trim();
-      if (u) adminUrls.push(u);
-    }
-    if (!adminUrls.length) {
-      errEl.textContent = 'Введите хотя бы один URL скрипта';
-      errEl.style.display = 'block'; return;
-    }
-    CFG = { name: userKey, userKey, role: 'admin', label: user.label, scriptUrl: adminUrls[0], adminUrls, version: APP_VERSION };
-  } else {
-    let url = document.getElementById('cfg-script-url').value.trim();
-    if (!url) {
-      const saved = localStorage.getItem('crm_cfg');
-      if (saved) url = JSON.parse(saved).scriptUrl || '';
-    }
-    if (!url) { errEl.textContent='Введите URL Apps Script'; errEl.style.display='block'; return; }
-    CFG = { name: user.tp || userKey, userKey, role: user.role, label: user.label, scriptUrl: url, adminUrls: [], version: APP_VERSION };
-  }
+  CFG = { name: 'admin', userKey: 'admin', role: 'admin', label: 'Админ',
+          scriptUrl: url, adminUrls: [], version: APP_VERSION };
+  CURRENT_USER = { key: 'admin', role: 'admin', label: 'Админ', tp: null };
 
-  localStorage.setItem('crm_cfg', JSON.stringify(CFG));
   document.getElementById('cfg-saved').style.display = 'block';
   setTimeout(startApp, 400);
 }
 
+// Открывается по шестерёнке — можно вставить новую ссылку,
+// например, если сменили развёртывание Apps Script
 function openConfig() {
-  const nameEl = document.getElementById('cfg-name');
-  if (nameEl && CFG.userKey) { nameEl.value = CFG.userKey; onCfgUserChange(); }
-  if (isAdmin()) {
-    (CFG.adminUrls||[]).forEach((url,i)=>{ const el=document.getElementById('cfg-admin-url-'+i); if(el)el.value=url; });
-  } else {
-    const urlInp = document.getElementById('cfg-script-url');
-    if (urlInp && CFG.scriptUrl) { urlInp.value = CFG.scriptUrl; document.getElementById('cfg-url-field').style.display='block'; }
-  }
-  document.getElementById('cfg-password').value = '';
+  const urlInp = document.getElementById('cfg-script-url');
+  if (urlInp) urlInp.value = CFG.scriptUrl || '';
   document.getElementById('cfg-error').style.display = 'none';
   document.getElementById('config-overlay').style.display = 'flex';
   document.getElementById('app').style.display = 'none';
@@ -857,9 +2156,16 @@ async function scriptPost(payload, retries=2, timeoutMs=25000, baseUrl) {
       clearTimeout(timeout);
       if (!r.ok) throw new Error(`Ошибка сети: ${r.status}`);
       const d = await r.json();
-      if (d.status === 'error') throw new Error(d.message);
+      if (d.status === 'error') {
+        const err = new Error(d.message);
+        // Таблица занята бухгалтером — повторять бессмысленно,
+        // он освободит её не за полторы секунды
+        if (d.busy) { err.busy = true; throw err; }
+        throw err;
+      }
       return d;
     } catch(e) {
+      if (e.busy) throw e;
       if (attempt < retries) {
         await new Promise(res => setTimeout(res, 1500));
         continue;
@@ -871,46 +2177,45 @@ async function scriptPost(payload, retries=2, timeoutMs=25000, baseUrl) {
 
 // ══ INIT ═══════════════════════════════════════════════════════════════════
 function applyRoleRestrictions() {
-  // Сначала сбрасываем все вкладки — чтобы при смене аккаунта не оставались скрытые
+  // Сбрасываем всё — иначе при смене аккаунта останутся скрытые вкладки
   document.querySelectorAll('.nav-tab').forEach(el => el.style.display = '');
 
-  // Техник: убрать вкладки Клиент, Накладная. Скрыть заявку и прайс.
-  // (вкладка Изменения удалена из приложения для всех ролей)
-  if (isTech()) {
+  const show = ids => {
     document.querySelectorAll('.nav-tab').forEach(el => {
-      const txt = el.textContent.trim().toLowerCase();
-      if (txt === 'клиент' || txt === 'накладная') el.style.display = 'none';
+      const txt = el.textContent.trim().toLowerCase().replace(/\d+$/, '').trim();
+      el.style.display = ids.includes(txt) ? '' : 'none';
     });
-    // Скрыть секцию Заявка в визите
-    const zaySections = document.querySelectorAll('.section-title');
-    zaySections.forEach(el => {
-      if (el.textContent.includes('Заявка') || el.textContent.includes('Прайс')) {
-        let next = el.nextElementSibling;
-        el.style.display = 'none';
-        while (next && !next.classList.contains('section-title')) {
-          next.style.display = 'none';
-          next = next.nextElementSibling;
-        }
-      }
-    });
-  }
-  // Явно скрываем фильтр торгового для не-админов
-  const _af = document.getElementById('admin-agent-filter');
-  if (_af) _af.style.display = 'none';
+  };
 
-  // Агент: вкладка Клиент остаётся — торговые создают новых клиентов
-  // Админ: убрать Визит и Клиент. Техник: Визит остаётся, фильтр торгового показываем обоим.
+  const _af = document.getElementById('admin-agent-filter');
+  if (_af) _af.style.display = (isAdmin() || isTech()) ? '' : 'none';
+
+  if (isTech()) {
+    // Техник — только справочник аппаратов, без ввода данных
+    show(['аппараты']);
+    if (!document.getElementById('page-equip').classList.contains('active')) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page-equip').classList.add('active');
+      const btn = document.getElementById('nav-equip');
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      eqRender();
+    }
+    return;
+  }
+
   if (isAdmin()) {
-    document.querySelectorAll('.nav-tab').forEach(el => {
-      const txt = el.textContent.trim().toLowerCase();
-      if (txt === 'визит' || txt === 'клиент' || txt === 'накладная') el.style.display = 'none';
-    });
+    // Админ — только просмотр: сводка, дашборд, история, аппараты
+    show(['сводка', 'дашборд', 'история', 'аппараты']);
+    const _perBlock = document.getElementById('dash-period-block');
+    if (_perBlock) _perBlock.style.display = 'flex';
+    return;
   }
-  if (isAdmin() || isTech()) {
-    // Показываем фильтр по торговому — для tech он переключает куда писать визит/изменения
-    const agentFilter = document.getElementById('admin-agent-filter');
-    if (agentFilter) agentFilter.style.display = '';
-  }
+
+  // Торговый — всё кроме сводки и справочника аппаратов
+  show(['визит', 'дашборд', 'история', 'клиент', 'накладная', 'отправка']);
+  const _perBlock = document.getElementById('dash-period-block');
+  if (_perBlock) _perBlock.style.display = 'none';
 }
 
 async function startApp() {
@@ -923,7 +2228,9 @@ async function startApp() {
     // Техник: скрыть вкладку Изменения и блоки с ценами/завозом
     applyRoleRestrictions();
     setDefaultDate();
-    await fetchAllData();
+    // Первый запуск за сутки грузит из таблиц, остальные — из памяти телефона
+    const fromCache = await cacheRestore();
+    if (!fromCache) await fetchAllData();
   } catch(e) {
     // Если что-то сломалось при старте — вернуть экран настроек с ошибкой
     document.getElementById('config-overlay').style.display = 'flex';
@@ -964,8 +2271,25 @@ function onAdminAgentChange() {
     drinksData    = Object.fromEntries(Object.entries(_adminAllData.drinksData).filter(([k]) => myClients.has(k)));
     equipmentData = Object.fromEntries(Object.entries(_adminAllData.equipmentData).filter(([k]) => myClients.has(k)));
   }
+  _tpFilter = tp;   // чтобы выбор пережил обновление данных
+
   populateSelects();
   renderHistory();
+
+  // Перерисовываем вкладку, которая сейчас открыта
+  const active = document.querySelector('.page.active');
+  const id = active ? active.id : '';
+  if (id === 'page-equip') eqRender();
+  if (id === 'page-sum') {
+    const cs = document.getElementById('sum-client');
+    if (cs) { cs.innerHTML = '<option value="">— выберите клиента —</option>'; sumFillClients(); }
+    const rs = document.getElementById('sum-result');
+    if (rs) rs.innerHTML = '';
+  }
+  if (id === 'page-dash') {
+    const cont = document.getElementById('dash-content');
+    if (cont) cont.innerHTML = '<div class="empty-state">Выберите клиента и нажмите «Загрузить»</div>';
+  }
 }
 
 // Вспомогательная функция — загрузить данные из одного скрипта
@@ -981,6 +2305,124 @@ async function fetchFromScript(scriptUrl) {
     safeGet('Счетчики расхода',    undefined, scriptUrl),
   ]);
   return { raw, spRaw, visRaw, eqRaw, gcRaw, scRaw, scriptUrl };
+}
+
+// ══ КЭШ ДАННЫХ НА УСТРОЙСТВЕ ══════════════════════════════════════════════
+// Загрузка из таблиц идёт один раз в сутки. Остальные запуски поднимают
+// данные из памяти телефона — мгновенно и без интернета.
+// Принудительно обновить — тап по логотипу.
+//
+// Хранилище IndexedDB, а не localStorage: у счётчиков расхода
+// тысячи строк, в пятимегабайтный лимит localStorage они не влезут.
+
+const CACHE_DB   = 'megaug_cache';
+const CACHE_STORE = 'data';
+const CACHE_VER  = 3;   // поднять, если изменится состав сохраняемого
+
+function cacheOpen() {
+  return new Promise((resolve, reject) => {
+    const rq = indexedDB.open(CACHE_DB, 1);
+    rq.onupgradeneeded = () => {
+      const db = rq.result;
+      if (!db.objectStoreNames.contains(CACHE_STORE)) db.createObjectStore(CACHE_STORE);
+    };
+    rq.onsuccess = () => resolve(rq.result);
+    rq.onerror   = () => reject(rq.error);
+  });
+}
+
+function cachePut(key, val) {
+  return cacheOpen().then(db => new Promise((resolve, reject) => {
+    const tx = db.transaction(CACHE_STORE, 'readwrite');
+    tx.objectStore(CACHE_STORE).put(val, key);
+    tx.oncomplete = () => resolve(true);
+    tx.onerror    = () => reject(tx.error);
+  }));
+}
+
+function cacheGet(key) {
+  return cacheOpen().then(db => new Promise((resolve, reject) => {
+    const tx = db.transaction(CACHE_STORE, 'readonly');
+    const rq = tx.objectStore(CACHE_STORE).get(key);
+    rq.onsuccess = () => resolve(rq.result);
+    rq.onerror   = () => reject(rq.error);
+  }));
+}
+
+// Ключ у каждого пользователя свой — на телефоне может входить не один человек
+function cacheKey() {
+  return 'snapshot_' + (CFG.userKey || CFG.name || 'default');
+}
+
+// Всё, что заполняет fetchAllData
+function cacheCollect() {
+  return {
+    ver:  CACHE_VER,
+    at:   Date.now(),
+    day:  new Date().toDateString(),
+    user: CFG.userKey || CFG.name || '',
+    clientsData, drinksData, equipmentData, visitsData,
+    allCounters:    window._allCounters    || [],
+    allGenCounters: window._allGenCounters || [],
+    drinkOptions:   window._drinkOptions   || [],
+    priceList:      window._priceList      || [],
+    userContactInfo: window._userContactInfo || {},
+  };
+}
+
+function cacheApply(sn) {
+  clientsData   = sn.clientsData   || [];
+  drinksData    = sn.drinksData    || {};
+  equipmentData = sn.equipmentData || {};
+  visitsData    = sn.visitsData    || [];
+  window._allCounters     = sn.allCounters     || [];
+  window._allGenCounters  = sn.allGenCounters  || [];
+  window._drinkOptions    = sn.drinkOptions    || [];
+  window._priceList       = sn.priceList       || [];
+  window._userContactInfo = sn.userContactInfo || {};
+}
+
+async function cacheSave() {
+  try { await cachePut(cacheKey(), cacheCollect()); }
+  catch (e) { console.warn('Кэш не сохранён:', e); }
+}
+
+// Возвращает true, если данные подняты из кэша и загрузка не нужна
+async function cacheRestore() {
+  try {
+    const sn = await cacheGet(cacheKey());
+    if (!sn || sn.ver !== CACHE_VER) return false;
+    if (sn.user !== (CFG.userKey || CFG.name || '')) return false;
+
+    // Торговым — данные не старше суток: им нужны свежие остатки для
+    // визита. Админу и технику — наоборот, кэш живёт сколько угодно
+    // и обновляется только по тапу на лого. Это и есть офлайн-справочник:
+    // открыл без интернета хоть через месяц — данные на месте, актуальные
+    // на момент последнего ручного обновления.
+    if (isAgent() && sn.day !== new Date().toDateString()) return false;   // ВЕРСИЯ ДЛЯ iOS: у admin/tech кэш не устаревает по дню
+    if (!sn.clientsData || !sn.clientsData.length) return false;
+
+    cacheApply(sn);
+
+    const t = new Date(sn.at);
+    const daysAgo = Math.floor((Date.now() - sn.at) / 86400000);
+    const hh = String(t.getHours()).padStart(2,'0') + ':' + String(t.getMinutes()).padStart(2,'0');
+    const whenLabel = daysAgo > 0
+      ? `${t.getDate()}.${String(t.getMonth()+1).padStart(2,'0')} ${hh}`
+      : hh;
+    setStatus('Данные от ' + whenLabel + ' · обновить — тап по логотипу', false);
+    setTimeout(() => { const el = document.getElementById('load-status'); if (el) el.style.display='none'; }, 4000);
+
+    populateSelects();
+    renderHistory();
+    applyRoleRestrictions();
+    tpFilterInit();
+    if (_tpFilter) applyTpFilter();
+    return true;
+  } catch (e) {
+    console.warn('Кэш не прочитан:', e);
+    return false;
+  }
 }
 
 async function fetchAllData() {
@@ -1169,7 +2611,9 @@ async function fetchAllData() {
 
     // ── Счётчики расхода ─────────────────────────────────────────────────
     // 0=НазвТТ, 1=Серийный№, 2=Дата, 3=Напиток, 4=Счётчик, 5=Продано
-    setStatus('Загружаем счётчики...'); const scRaw = await scriptGet('Счетчики расхода');
+    // 12 месяцев вместо всей истории — самый тяжёлый лист.
+    // Число можно менять, если понадобится глубже
+    setStatus('Загружаем счётчики...'); const scRaw = await scriptGet('Счетчики расхода', 12);
     // Счётчики расхода: row1=заголовок, data с row2
     // 0=НазвТТ, 1=Серийный№, 2=Дата, 3=Напиток, 4=Стакан(мл), 5=Счётчик, 6=Продано
     window._allCounters = scRaw.slice(1).filter(r => r[0] && r[3]).map(r => {
@@ -1269,6 +2713,9 @@ async function fetchAllData() {
 
     setStatus('✓ Данные загружены', false); setTimeout(()=>{ const el=document.getElementById('load-status'); if(el)el.style.display='none'; },2000); populateSelects();
     renderHistory();
+    cacheSave();   // снимок на сутки — следующий запуск поднимется мгновенно
+    tpFilterInit();
+    if (_tpFilter) applyTpFilter();   // выбор торгового переживает обновление
     // ── Офлайн-кэш удалён: чистим старые ключи, накопленные на устройствах ──
     // (настройки входа crm_cfg и принтер bt_printer_id НЕ трогаем)
     try {
@@ -1560,11 +3007,14 @@ function onMachineChange() {
         </div>
       </div>
       <div class="drink-size">${d.size} мл</div>
+      <div class="q-por" id="dp-${i}"></div>
       <div class="drink-counter">
-        <input inputmode="numeric" type="number" id="drink-${i}" placeholder="" min="0" step="1" style="width:90px;text-align:center">
+        <input inputmode="numeric" type="number" id="drink-${i}" placeholder="" min="0" step="1" style="width:90px;text-align:center" oninput="vfRecalcPortions()">
       </div>
-    </div>`).join('');
+    </div>`).join('') +
+    `<div class="q-por-tot"><div class="l">Всего порций</div><div class="r" id="dp-total">—</div></div>`;
   window._filteredDrinks = allDrinks;
+  vfRecalcPortions();
 }
 
 function adjDrink(i, d) {
@@ -1581,6 +3031,8 @@ function getClientScriptUrl(clientName) {
   return (cl && cl.scriptUrl) || CFG.scriptUrl;
 }
 
+// Прямая отправка визита в таблицу, минуя очередь.
+// Сейчас из интерфейса не вызывается — визиты идут через holdVisit().
 async function submitVisit() {
   const client = document.getElementById('visit-client').value;
   if (!client) { showToast('Выберите клиента', true); return; }
@@ -1691,6 +3143,7 @@ function resetForm() {
   setDefaultDate();
   // Сбрасываем только значения счётчиков, не сам список напитков
   document.querySelectorAll('[id^="drink-"]').forEach(inp => inp.value=0);
+  if (typeof vfRecalcPortions === 'function') vfRecalcPortions();
   // НЕ очищаем _filteredDrinks — список напитков остаётся для следующего визита
 }
 function setDefaultDate() {
@@ -1699,6 +3152,22 @@ function setDefaultDate() {
 }
 
 // ══ ДАШБОРД ════════════════════════════════════════════════════════════════
+
+// Визиты, при которых счётчики не снимались: завоз товара и открытие точки.
+// Такие не должны попадать в дашборд — иначе становятся точкой отсчёта
+// для разницы показаний и портят расчёт порций.
+const NO_COUNTER_NOTES = ['доп.загрузка', 'новый клиент'];
+function isNoCounterVisit(note) {
+  return NO_COUNTER_NOTES.includes(String(note || '').trim().toLowerCase());
+}
+
+// "26.08.2026" → "20260826". Нужен потому, что даты в формате ДД.ММ.ГГГГ
+// нельзя сравнивать как строки: посимвольно первым идёт день,
+// и 26.08 оказывается «больше» 22.09.
+function dKey(d) {
+  const p = String(d || '').split('.');
+  return p.length === 3 ? p[2] + p[1] + p[0] : '00000000';
+}
 function onDashClientChange() {
   const name = document.getElementById('dash-client').value;
   const machSel = document.getElementById('dash-machine');
@@ -1718,33 +3187,60 @@ function onDashClientChange() {
   // Даты визитов — уникальные, отсортированные по убыванию
   // Визиты: col1=Дата
   const dates = [...new Set(
-    visitsData.filter(r => String(r[0]).trim()===name && String(r[3]||'').toLowerCase()!=='доп.загрузка')
+    visitsData.filter(r => String(r[0]).trim()===name && !isNoCounterVisit(r[3]))
       .map(r => fmtDate(r[1]))
       .filter(Boolean)
-  )].sort((a,b) => b.localeCompare(a)); // сортируем от новых к старым
+  )].sort((a,b) => dKey(b).localeCompare(dKey(a))); // новые сверху
   dates.forEach(d => {
     const opt=document.createElement('option'); opt.value=d; opt.textContent=d; dateSel.appendChild(opt);
   });
 }
 
 function buildHistoryTable(visits) {
-  // Визиты: J(9)=ЗаяКоф K(10)=ЗаяМол L(11)=ЗаяВис M(12)=ЗаяШок N(13)=ЗаяМор
-  var rows = '';
-  visits.forEach(function(r) {
-    rows += '<tr>' +
-      '<td>' + (fmtDate(r[1])||'') + '</td>' +
-      '<td style="text-align:center;color:var(--accent)">'  + (r[9] ||'—') + '</td>' +
-      '<td style="text-align:center;color:var(--green)">'   + (r[10]||'—') + '</td>' +
-      '<td style="text-align:center;color:var(--purple)">'  + (r[11]||'—') + '</td>' +
-      '<td style="text-align:center">'                      + (r[12]||'—') + '</td>' +
-      '<td style="text-align:center">'                      + (r[13]||'—') + '</td>' +
-      '</tr>';
-  });
-  return '<div style="font-family:var(--font-head);font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:16px 0 8px">Последние ' + visits.length + ' визитов</div>' +
-    '<div class="info-card" style="overflow-x:auto;padding:0">' +
-    '<table class="visits-table" style="min-width:360px">' +
-    '<tr><th>Дата</th><th>Кофе</th><th>Молоко</th><th>Виски</th><th>Шоколад</th><th>Мороженое</th></tr>' +
-    rows + '</table></div>';
+  // Визиты, индексы колонок:
+  //   J:N (9–13)  — Заявка  = отгрузки клиенту
+  //   O:S (14–18) — Продажи клиента (считаются формулами в таблице)
+  var ЗАЯВКА  = [9, 10, 11, 12, 13];
+  var ПРОДАЖИ = [14, 15, 16, 17, 18];
+
+  // Продажи бывают дробными (3,139), отгрузки — штучные
+  function num(v, dec) {
+    if (v === '' || v === null || v === undefined) return '—';
+    var n = parseFloat(String(v).replace(',', '.'));
+    if (isNaN(n)) return String(v);
+    if (n === 0) return '—';
+    return dec ? n.toFixed(3).replace(/\.?0+$/, '') : String(n);
+  }
+
+  function block(title, cols, dec) {
+    var rows = '';
+    var пусто = true;
+
+    visits.forEach(function (r) {
+      var cells = cols.map(function (c, i) {
+        var v = num(r[c], dec);
+        if (v !== '—') пусто = false;
+        var color = ['var(--accent)', 'var(--green)', 'var(--purple)', '', ''][i];
+        return '<td style="text-align:center' + (color ? ';color:' + color : '') + '">' + v + '</td>';
+      }).join('');
+      rows += '<tr><td>' + (fmtDate(r[1]) || '') + '</td>' + cells + '</tr>';
+    });
+
+    if (пусто) return '';   // нечего показывать — блок не рисуем
+
+    return '<div style="font-family:var(--font-head);font-size:11px;color:var(--muted);' +
+             'text-transform:uppercase;letter-spacing:.08em;margin:14px 0 8px">' + title + '</div>' +
+           '<div class="info-card" style="overflow-x:auto;padding:0">' +
+           '<table class="visits-table" style="min-width:360px">' +
+           '<tr><th>Дата</th><th>Кофе</th><th>Молоко</th><th>Виски</th><th>Шоколад</th><th>Мороженое</th></tr>' +
+           rows + '</table></div>';
+  }
+
+  return '<div style="font-family:var(--font-head);font-size:12px;color:var(--text);' +
+           'text-transform:uppercase;letter-spacing:.08em;margin:20px 0 4px">' +
+           'Последние ' + visits.length + ' визитов</div>' +
+         block('Отгрузки', ЗАЯВКА, false) +
+         block('Продажи',  ПРОДАЖИ, true);
 }
 
 // Переключение режима «по дате визита» / «за период»
@@ -1785,10 +3281,9 @@ async function loadDash() {
       return d.size && String(d.size).trim() !== '';
     });
 
-    // Визиты — фильтр, исключаем доп.загрузка (col20)
+    // Визиты — исключаем те, где счётчики не снимались
     let myVisits = visitsData.filter(r =>
-      r[0]===client &&
-      String(r[3]||'').toLowerCase() !== 'доп.загрузка'
+      r[0]===client && !isNoCounterVisit(r[3])
     );
 
     // Исключаем визиты техников, если включён соответствующий чекбокс
@@ -1811,14 +3306,14 @@ async function loadDash() {
       const toDate   = toDashDate(toRaw);
 
       const inRange = myVisits.filter(r => {
-        const d = fmtDate(r[1]);
-        return (!fromDate || d >= fromDate) && (!toDate || d <= toDate);
+        const d = dKey(fmtDate(r[1]));
+        return (!fromDate || d >= dKey(fromDate)) && (!toDate || d <= dKey(toDate));
       });
       targetVisit = inRange[0] || null; // myVisits отсортирован новые→старые, значит первый внутри диапазона — самый свежий
-      prevVisit   = fromDate ? (myVisits.find(r => fmtDate(r[1]) < fromDate) || null) : null;
+      prevVisit   = fromDate ? (myVisits.find(r => dKey(fmtDate(r[1])) < dKey(fromDate)) || null) : null;
     } else if (dateInput) {
       targetVisit = myVisits.find(r => fmtDate(r[1]) === dateInput) || null;
-      prevVisit   = myVisits.find(r => fmtDate(r[1]) < dateInput)   || null;
+      prevVisit   = myVisits.find(r => dKey(fmtDate(r[1])) < dKey(dateInput)) || null;
     } else {
       targetVisit = myVisits[0]||null;
       prevVisit   = myVisits[1]||null;
@@ -1860,11 +3355,13 @@ async function loadDash() {
       // Ищем последнюю запись ДО (включительно) указанной даты
       if (!date) return null;
       const d = fmtDate(date);
+      // Строго на эту дату. Раньше бралась последняя запись ДО неё —
+      // и на дате без замеров показывались чужие цифры как свои.
       const rows = (window._allGenCounters||[]).filter(r =>
         String(r[0]).trim() === client &&
         (!selMach || !r[1] || String(r[1]).trim() === selMach) &&
-        fmtDate(r[2]) <= d
-      ).sort((a,b) => fmtDate(b[2]).localeCompare(fmtDate(a[2])));
+        fmtDate(r[2]) === d
+      );
       if (!rows.length) return null;
       const row = rows[0];
       return type === 'промеж' ? parseFloat(row[4])||0 : parseFloat(row[3])||0;
@@ -1899,12 +3396,13 @@ async function loadDash() {
 
     // "С них": кофе и вендинг — берём из листа "Общие счётчики" col G и H
     // _allGenCounters: row[6]=С них:Кофе, row[7]=С них:Вендинг
+    // Строго на выбранную дату — иначе подтягивались показания другого визита
     const _gcRow = (window._allGenCounters||[])
       .filter(r =>
         String(r[0]).trim()===client &&
         (!selMach || String(r[1]).trim()===selMach) &&
-        fmtDate(r[2])<=curDate
-      ).sort((a,b)=>fmtDate(b[2]).localeCompare(fmtDate(a[2])))[0] || null;
+        fmtDate(r[2])===curDate
+      )[0] || null;
     const coffeeSold  = _gcRow ? (parseFloat(_gcRow[6])||0) : soldRows.filter(r=>!r.type||r.type==='кофе').reduce((s,r)=>s+(r.sold??0),0);
     const vendingSold = _gcRow ? (parseFloat(_gcRow[7])||0) : soldRows.filter(r=>r.type==='вендинг').reduce((s,r)=>s+(r.sold??0),0);
     const totalAll    = vendingSold + coffeeSold;
@@ -2274,17 +3772,10 @@ function _getDrinkComposition(drinkName) {
 
 function addDrinkRow(){
   const i = drinkRowCount++;
-  // Убираем уже выбранные напитки из списка (без дублей)
-  const usedNames = [];
-  for (let j = 0; j < i; j++) {
-    const s = document.getElementById('nd-sel-'+j);
-    if (s && s.value && s.value !== 'другой...') usedNames.push(s.value);
-    const n = document.getElementById('nd-name-'+j);
-    if (n && n.value.trim()) usedNames.push(n.value.trim());
-  }
-  const allOpts = getDrinkOptions();
-  const availOpts = allOpts.filter(o => o === 'другой...' || !usedNames.includes(o));
-  const opts = availOpts.map(o => '<option>'+o+'</option>').join('');
+  // Список полный: один напиток может стоять несколько раз с разными
+  // стаканами (например Виски+Мол 250 и 340). Полные дубли — имя вместе
+  // со стаканом — отсекаются при сохранении.
+  const opts = getDrinkOptions().map(o => '<option>'+o+'</option>').join('');
 
   const div = document.createElement('div');
   div.id = 'drink-row-'+i;
@@ -2618,9 +4109,19 @@ function resetInvoiceForm() {
   addInvoiceItem();
 }
 
-async function submitInvoice() {
+// Адрес таблицы НАКЛАДНЫХ для текущего торгового.
+// Накладные и визиты живут в разных таблицах, поэтому адреса разные.
+function getInvoiceUrl() {
+  const key = (CURRENT_USER && CURRENT_USER.tp) || CFG.name;
+  if (typeof INVOICE_URLS === 'undefined') return CFG.scriptUrl;  // старая схема
+  return INVOICE_URLS[key] || '';
+}
+
+// Собирает накладную из формы. Используется и отправкой, и откладыванием —
+// чтобы при правке формы не пришлось менять логику в двух местах.
+function collectInvoiceRow() {
   const name = getInvoiceClientName();
-  if (!name) { showToast('Выберите клиента или введите название', true); return; }
+  if (!name) { showToast('Выберите клиента или введите название', true); return null; }
 
   const items = [];
   for (let i = 0; i < invoiceRowCount; i++) {
@@ -2632,8 +4133,6 @@ async function submitInvoice() {
     if (!itemName || qty <= 0) continue;
     items.push({ name: itemName, unit, qty, price, sum: qty*price });
   }
-  if (!items.length) { showToast('Добавьте хотя бы одну позицию с количеством', true); return; }
-
   const total   = recalcInvoiceTotal();
   const fact    = parseFloat(document.getElementById('inv-fact')?.value)    || 0;
   const otsr    = parseFloat(document.getElementById('inv-otsr')?.value)    || 0;
@@ -2641,11 +4140,35 @@ async function submitInvoice() {
   const card    = parseFloat(document.getElementById('inv-card')?.value)    || 0;
   const note    = document.getElementById('inv-note')?.value.trim() || '';
 
+  // Без товара — тоже нормально: приехал забрать деньги, ничего не привёз.
+  // Но пустая накладная без единой суммы уже ошибка, а не визит.
+  if (!items.length && !fact && !otsr && !service && !card) {
+    showToast('Добавьте товар или укажите хотя бы одну сумму', true);
+    return null;
+  }
+
   const n = new Date();
   const dateStr = String(n.getDate()).padStart(2,'0')+'.'+String(n.getMonth()+1).padStart(2,'0')+'.'+n.getFullYear();
   const timeStr = String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
   const tp      = (clientsData.find(c=>c.name===name)?.tp) || CFG.name;
   const tpLabel = CFG.label || CFG.name; // полное имя торгового (Фамилия Имя) для чека
+
+  return {
+    // Постоянный идентификатор: при повторной отправке скрипт узнает
+    // накладную по нему и не запишет её вторым номером
+    uid: 'inv' + Date.now() + Math.random().toString(36).slice(2,8),
+    tp, tpLabel, client: name, date: dateStr, time: timeStr,
+    items, total: total.toFixed(2),
+    fact: fact || '', otsr: otsr || '', service: service || '', card: card || '',
+    note,
+  };
+}
+
+// Прямая отправка накладной, минуя очередь.
+// Сейчас из интерфейса не вызывается — накладные идут через holdInvoice().
+async function submitInvoice() {
+  const invoiceRow = collectInvoiceRow();
+  if (!invoiceRow) return;
 
   const btn = document.querySelector('#page-invoice .btn-submit');
   const sp  = document.getElementById('inv-spinner');
@@ -2655,13 +4178,9 @@ async function submitInvoice() {
   if (lb)  lb.textContent = 'Сохраняем...';
 
   try {
-    const invoiceRow = {
-      tp, tpLabel, client: name, date: dateStr, time: timeStr,
-      items, total: total.toFixed(2),
-      fact: fact || '', otsr: otsr || '', service: service || '', card: card || '',
-      note,
-    };
-    await scriptPost({ action: 'addInvoice', invoice: invoiceRow });
+    const invUrl = getInvoiceUrl();
+    if (!invUrl) throw new Error('Для «' + invoiceRow.tp + '» не задана ссылка в INVOICE_URLS (config.js)');
+    await scriptPost({ action: 'addInvoice', invoice: invoiceRow }, 1, 25000, invUrl);
     showToast('✓ Накладная сохранена!');
     showInvoiceReceipt(invoiceRow);
     resetInvoiceForm();
@@ -2677,9 +4196,9 @@ async function submitInvoice() {
 // ── Модальное окно чека + печать ──────────────────────────────────────────
 let _lastInvoiceForPrint = null;
 
-function showInvoiceReceipt(invoice) {
-  _lastInvoiceForPrint = invoice;
-
+// Тело одного чека. Используется и для показа накладной,
+// и для ленты за день — чтобы вид был один и тот же.
+function invoiceReceiptHtml(invoice) {
   let html = '';
 
   // Шапка — фіксований текст
@@ -2695,24 +4214,30 @@ function showInvoiceReceipt(invoice) {
   html += `<div class="summary-row"><span class="sl">Торговий представник</span><span class="sv">${invoice.tpLabel||invoice.tp}</span></div>`;
   html += `<div style="border-top:1px solid #ddd;margin:10px 0"></div>`;
 
-  // Позиції
-  invoice.items.forEach(it => {
-    html += `<div class="summary-drink">
-      <div class="summary-drink-name">${it.name}${it.unit?' ('+it.unit+')':''}</div>
-      <div class="summary-drink-norms">${it.qty} × ${it.price.toFixed(2)} = <b>${it.sum.toFixed(2)}</b></div>
-    </div>`;
-  });
+  // Позиції — если товара нет, значит просто приехали за деньгами
+  const hasItems = invoice.items && invoice.items.length > 0;
 
-  // РАЗОМ
-  html += `<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;padding-top:10px;border-top:2px solid #333">
-    <span style="font-size:17px;font-weight:800">РАЗОМ</span>
-    <span style="font-size:19px;font-weight:800">${invoice.total} <span style="font-size:13px;font-weight:600">грн</span></span>
-  </div>`;
+  if (hasItems) {
+    invoice.items.forEach(it => {
+      html += `<div class="summary-drink">
+        <div class="summary-drink-name">${it.name}${it.unit?' ('+it.unit+')':''}</div>
+        <div class="summary-drink-norms">${it.qty} × ${(+it.price).toFixed(2)} = <b>${(+it.sum).toFixed(2)}</b></div>
+      </div>`;
+    });
+
+    // РАЗОМ
+    html += `<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;padding-top:10px;border-top:2px solid #333">
+      <span style="font-size:17px;font-weight:800">РАЗОМ</span>
+      <span style="font-size:19px;font-weight:800">${invoice.total} <span style="font-size:13px;font-weight:600">грн</span></span>
+    </div>`;
+  } else {
+    html += `<div style="text-align:center;padding:10px 0;font-size:15px;font-weight:800;color:#333">ОТРИМАННЯ ОПЛАТИ</div>`;
+  }
   html += `<div style="border-top:1px solid #ddd;margin:10px 0"></div>`;
 
   // Оплата
   if (invoice.fact)    html += `<div class="summary-row"><span class="sl">Оплачено готівкою</span><span class="sv">${invoice.fact} грн.</span></div>`;
-  if (invoice.card)    html += `<div class="summary-row"><span class="sl">Оплата на карту</span><span class="sv">${invoice.card} грн</span></div>`;
+  if (invoice.card)    html += `<div class="summary-row"><span class="sl">Оплата на картку</span><span class="sv">${invoice.card} грн</span></div>`;
   if (invoice.service) html += `<div class="summary-row"><span class="sl">Сервіс</span><span class="sv">${invoice.service} грн.</span></div>`;
   if (invoice.otsr)    html += `<div class="summary-row"><span class="sl">Відстрочка</span><span class="sv">${invoice.otsr} грн.</span></div>`;
 
@@ -2723,7 +4248,12 @@ function showInvoiceReceipt(invoice) {
     html += `<div style="font-size:14px;white-space:pre-line;line-height:1.4">${invoice.note}</div>`;
   }
 
-  document.getElementById('summary-body').innerHTML = html;
+  return html;
+}
+
+function showInvoiceReceipt(invoice) {
+  _lastInvoiceForPrint = invoice;
+  document.getElementById('summary-body').innerHTML = invoiceReceiptHtml(invoice);
   document.getElementById('summary-subtitle').textContent = invoice.date + ' · ' + (invoice.tpLabel||invoice.tp);
 
   let printBtn = document.getElementById('summary-print-btn');
@@ -2734,11 +4264,11 @@ function showInvoiceReceipt(invoice) {
     printBtn.style.background = 'var(--accent)';
     printBtn.style.color = '#fff';
     printBtn.style.marginBottom = '8px';
-    printBtn.onclick = printInvoiceReceipt;
     document.querySelector('.summary-box').insertBefore(printBtn, document.querySelector('.summary-close'));
   }
   printBtn.style.display = '';
   printBtn.textContent = '🖨️ Печать';
+  printBtn.onclick = printInvoiceReceipt;   // одна кнопка на две формы — задаём каждый раз
 
   document.getElementById('summary-modal').classList.add('open');
 }
@@ -2750,8 +4280,30 @@ function closeSummary() {
 }
 
 // ══ ПЕЧАТЬ НА BLUETOOTH-ПРИНТЕР (ESC/POS, Xprinter XP-P210B) ═════════════════
-let _btPrinterDevice = null;
-let _btPrinterChar   = null;
+let _btPrinterDevice = null;   // Web Bluetooth: устройство
+let _btPrinterChar   = null;   // Web Bluetooth: характеристика
+let _btPrinterId     = null;   // Плагин: идентификатор устройства
+
+// В APK доступен плагин Capacitor, в браузере — Web Bluetooth.
+// Здесь выбирается, чем работать.
+function btNative() {
+  return (window.MegaUGBle && window.MegaUGBle.BleClient) ? window.MegaUGBle : null;
+}
+
+// Отправка одного куска данных в принтер — единая точка для обоих транспортов
+async function btWrite(handle, chunk) {
+  const native = btNative();
+  if (native) {
+    await native.BleClient.write(
+      handle,
+      BT_PRINTER_SERVICE_UUID,
+      BT_PRINTER_CHAR_UUID,
+      native.numbersToDataView(Array.from(chunk))
+    );
+  } else {
+    await handle.writeValue(chunk);
+  }
+}
 
 const BT_PRINTER_SERVICE_UUID = '000018f0-0000-1000-8000-00805f9b34fb';
 const BT_PRINTER_CHAR_UUID    = '00002af1-0000-1000-8000-00805f9b34fb';
@@ -2874,15 +4426,22 @@ function escposEncode(invoice, copyLabel) {
   textLine('Дата вiзиту: ' + invoice.date + ' ' + (invoice.time||''));
   textLine('Торговий представник: ' + (invoice.tpLabel||invoice.tp));
   textLine('------------------------------');
-  invoice.items.forEach(it => {
-    textLine(it.name + (it.unit?(' ('+it.unit+')'):''));
-    textLine(`  ${it.qty} x ${it.price.toFixed(2)} = ${it.sum.toFixed(2)}`);
-  });
-  textLine('------------------------------');
-  textLine('РАЗОМ: ' + invoice.total + ' грн', true);
+  const _hasItems = invoice.items && invoice.items.length > 0;
+  if (_hasItems) {
+    invoice.items.forEach(it => {
+      textLine(it.name + (it.unit?(' ('+it.unit+')'):''));
+      textLine(`  ${it.qty} x ${it.price.toFixed(2)} = ${it.sum.toFixed(2)}`);
+    });
+    textLine('------------------------------');
+    textLine('РАЗОМ: ' + invoice.total + ' грн', true);
+  } else {
+    // Товара нет — приехали только за деньгами.
+    // «РАЗОМ: 0.00» выглядело бы как ошибка, поэтому строку не печатаем.
+    textLine('ОТРИМАННЯ ОПЛАТИ', true);
+  }
   textLine('------------------------------');
   if (invoice.fact)    textLine('Оплачено готiвкою: ' + invoice.fact + ' грн.');
-  if (invoice.card)    textLine('Оплата на карту: ' + invoice.card + ' грн');
+  if (invoice.card)    textLine('Оплата на картку: ' + invoice.card + ' грн');
   if (invoice.service) textLine('Сервiс: ' + invoice.service + ' грн.');
   if (invoice.otsr)    textLine('Вiдстрочка: ' + invoice.otsr + ' грн.');
 
@@ -2914,10 +4473,59 @@ function escposEncode(invoice, copyLabel) {
 }
 
 async function connectPrinter() {
-  if (!navigator.bluetooth) {
-    showToast('Bluetooth не поддерживается этим браузером', true);
+  const native = btNative();
+  if (native) return connectPrinterNative(native);
+  if (navigator.bluetooth) return connectPrinterWeb();
+
+  // Диагностика: показываем, что именно не нашлось.
+  // Обычная фраза «Bluetooth недоступен» не даёт понять причину.
+  let diag;
+  if (typeof window.MegaUGBle === 'undefined') {
+    diag = 'ble.js не загружен';
+  } else if (!window.MegaUGBle) {
+    diag = 'MegaUGBle пустой';
+  } else if (!window.MegaUGBle.BleClient) {
+    const keys = Object.keys(window.MegaUGBle).join(', ') || 'ничего';
+    diag = 'в MegaUGBle нет BleClient. Внутри: ' + keys;
+  } else {
+    diag = 'неизвестно';
+  }
+  const cap = (window.Capacitor && window.Capacitor.Plugins)
+    ? Object.keys(window.Capacitor.Plugins).join(', ')
+    : 'Capacitor не найден';
+
+  // Через alert, а не toast: текст длинный и должен висеть,
+  // пока его не прочитают
+  alert('Bluetooth недоступен\n\n' +
+        'Причина: ' + diag + '\n\n' +
+        'Плагины Capacitor: ' + cap);
+  console.log('BLE диагностика:', { MegaUGBle: window.MegaUGBle, Capacitor: window.Capacitor });
+  return null;
+}
+
+// Подключение через плагин Capacitor — работает внутри APK
+async function connectPrinterNative(native) {
+  try {
+    setPrintStatus('Подключение…');
+    await native.BleClient.initialize({ androidNeverForLocation: true });
+    const device = await native.BleClient.requestDevice({
+      services: [BT_PRINTER_SERVICE_UUID],
+    });
+    // Некоторые телефоны не дают подключиться повторно без разрыва
+    try { await native.BleClient.disconnect(device.deviceId); } catch (e) {}
+    await native.BleClient.connect(device.deviceId, () => { _btPrinterId = null; });
+    _btPrinterId = device.deviceId;
+    localStorage.setItem('bt_printer_native', device.deviceId);
+    return device.deviceId;
+  } catch (e) {
+    setPrintStatus('Принтер не найден');
+    showToast('Не удалось подключиться: ' + e.message, true);
     return null;
   }
+}
+
+// Подключение через Web Bluetooth — работает в браузере на GitHub Pages
+async function connectPrinterWeb() {
   try {
     setPrintStatus('Подключение…');
     const device = await navigator.bluetooth.requestDevice({
@@ -2939,6 +4547,23 @@ async function connectPrinter() {
 }
 
 async function reconnectPrinter() {
+  const native = btNative();
+
+  if (native) {
+    if (_btPrinterId) return _btPrinterId;
+    const savedId = localStorage.getItem('bt_printer_native');
+    if (!savedId) return null;
+    try {
+      setPrintStatus('Подключение…');
+      await native.BleClient.initialize({ androidNeverForLocation: true });
+      await native.BleClient.connect(savedId, () => { _btPrinterId = null; });
+      _btPrinterId = savedId;
+      return savedId;
+    } catch (e) {
+      return null;
+    }
+  }
+
   if (_btPrinterChar) return _btPrinterChar;
   if (!navigator.bluetooth || !navigator.bluetooth.getDevices) return null;
   try {
@@ -2963,7 +4588,7 @@ function setPrintStatus(msg) {
   showToast(msg, msg.includes('не найден') || msg.includes('Ошибка'));
 }
 
-async function printInvoiceReceipt() {
+async function _printInvoiceReceipt_inner() {
   if (!_lastInvoiceForPrint) { showToast('Нет данных для печати', true); return; }
   setPrintStatus('Подключение…');
 
@@ -2975,18 +4600,514 @@ async function printInvoiceReceipt() {
     const CHUNK = 180;
     for (let i = 0; i < data.length; i += CHUNK) {
       const chunk = data.slice(i, i + CHUNK);
-      await char.writeValue(chunk);
+      await btWrite(char, chunk);
       await new Promise(r => setTimeout(r, 40));
     }
   }
 
   try {
     setPrintStatus('Печать…');
-    // Экземпляр 1 — для клиента (без пометки)
+    // Один экземпляр — клиенту. Копия для бухгалтера печатается
+    // общей лентой при отправке накладных за день.
     await sendBytes(escposEncode(_lastInvoiceForPrint));
-    await new Promise(r => setTimeout(r, 300)); // пауза между чеками
-    // Экземпляр 2 — для компании, с пометкой
-    await sendBytes(escposEncode(_lastInvoiceForPrint, 'Екземпляр MEGA UG'));
+    setPrintStatus('Готово');
+  } catch (e) {
+    setPrintStatus('Ошибка печати');
+    showToast('Ошибка печати: ' + e.message, true);
+  }
+}
+
+// ── ЛЕНТА ЗА ДЕНЬ ─────────────────────────────────────────────────────────
+// Все отправленные накладные подряд + итоговая сводка, одним куском.
+// Бухгалтер получает цельную ленту вместо стопки отдельных чеков.
+
+// Общий набор помощников для сборки одного куска ленты.
+// Раньше вся лента строилась в один Uint8Array и лилась в принтер
+// сплошным потоком — на 21 накладной дешёвый принтер захлёбывался:
+// буфер печатающей головки меньше, чем присланные данные, и приходящее
+// сверх буфера просто терялось без единой ошибки на стороне телефона.
+// Теперь печатаем по кускам (шапка / каждая накладная / сводка)
+// с паузой между ними — то же самое, что отрез чека на кассе.
+function _escposBuilder() {
+  const bytes = [];
+  const push  = arr => arr.forEach(b => bytes.push(b));
+  const ESC = 0x1B, GS = 0x1D;
+  const WIDTH = 32;
+
+  function textLine(str, bold) {
+    if (bold) push([ESC, 0x45, 0x01]);
+    push(encodeCyrillic(String(str)));
+    push([0x0A]);
+    if (bold) push([ESC, 0x45, 0x00]);
+  }
+  function pairLine(left, right) {
+    const l = String(left), r = String(right);
+    const free = WIDTH - r.length;
+    if (l.length <= free - 1) textLine(l + ' '.repeat(free - l.length) + r);
+    else { textLine(l.slice(0, free - 1)); textLine(' '.repeat(WIDTH - r.length) + r); }
+  }
+
+  return { bytes, push, textLine, pairLine, ESC, GS };
+}
+
+// Шапка ленты — один раз в начале
+function escposBundleHeader(list, notSent) {
+  const { bytes, push, textLine, ESC } = _escposBuilder();
+  const dateStr = (list[0] && list[0].inv && list[0].inv.date) || '';
+
+  push([ESC, 0x40]);
+  escposSetCodepage(push);
+
+  push([ESC, 0x61, 0x01]);
+  textLine('MEGA UG COFFEE', true);
+  textLine('ЗВIТ ЗА ДЕНЬ', true);
+  textLine(dateStr);
+  textLine('==============================');
+  push([ESC, 0x61, 0x00]);
+  textLine('Торговий: ' + (CFG.label || CFG.name));
+  textLine('Накладних: ' + list.length);
+  textLine('==============================');
+
+  if (notSent) {
+    push([ESC, 0x61, 0x01]);
+    textLine('!!! УВАГА !!!', true);
+    textLine('Ще НЕ вiдправлено: ' + notSent, true);
+    textLine('буде окрема стрiчка пiзнiше');
+    push([ESC, 0x61, 0x00]);
+    textLine('==============================');
+  }
+  push([0x0A]);
+
+  return new Uint8Array(bytes);
+}
+
+// Один чек в ленте — своим куском, как обычный чек клиенту
+function escposBundleInvoice(r, idx, total) {
+  const { bytes, push, textLine, pairLine, ESC } = _escposBuilder();
+  const inv = r.inv || r;
+
+  // Каждый кусок ленты уходит отдельной посылкой с паузой перед ней.
+  // За это время дешёвый принтер успевает откатиться к заводскому
+  // режиму иероглифов — без повторного сброса тут кодировки все чеки
+  // после первого печатаются китайской абракадаброй. В непрерывном
+  // потоке (как раньше, одним куском) сброс нужен был только один раз;
+  // теперь, когда куски раздельные, каждый должен сам о себе позаботиться.
+  escposSetCodepage(push);
+
+  push([ESC, 0x61, 0x01]);
+  textLine('чек ' + (idx + 1) + ' з ' + total);
+  push([ESC, 0x61, 0x00]);
+
+  textLine('Клiєнт: ' + inv.client, true);
+  textLine('Дата: ' + inv.date + (inv.time ? '  ' + inv.time : ''));
+  textLine('ТП: ' + (inv.tpLabel || inv.tp || ''));
+  textLine('------------------------------');
+
+  const hasIt = inv.items && inv.items.length > 0;
+  if (hasIt) {
+    inv.items.forEach(it => {
+      textLine(String(it.name) + (it.unit ? ' (' + it.unit + ')' : ''));
+      pairLine('  ' + (+it.qty) + ' x ' + qMoney(it.price), qMoney(it.sum));
+    });
+    textLine('------------------------------');
+    pairLine('РАЗОМ:', qMoney(inv.total) + ' грн');
+  } else {
+    textLine('ОТРИМАННЯ ОПЛАТИ', true);
+    textLine('------------------------------');
+  }
+
+  if (qNum(inv.fact))    pairLine('  Оплачено готiвкою', qMoney(inv.fact));
+  if (qNum(inv.card))    pairLine('  Оплата на картку', qMoney(inv.card));
+  if (qNum(inv.service)) pairLine('  Сервiс', qMoney(inv.service));
+  if (qNum(inv.otsr))    pairLine('  Вiдстрочка', qMoney(inv.otsr));
+  if (inv.note) { textLine('Примiтка: ' + inv.note); }
+
+  textLine('- - - - - - - - - - - - - - -');
+  push([0x0A]);
+
+  return new Uint8Array(bytes);
+}
+
+// Итоговая сводка в конце
+function escposBundleSummary(list) {
+  const { bytes, push, textLine, pairLine, ESC, GS } = _escposBuilder();
+  const t = qiTotals(list);
+  const items = qiAggItems(list);
+
+  escposSetCodepage(push);   // см. пояснение в escposBundleInvoice
+
+  push([ESC, 0x61, 0x01]);
+  textLine('==============================');
+  textLine('ПIДСУМОК ЗА ДЕНЬ', true);
+  textLine('==============================');
+  push([ESC, 0x61, 0x00]);
+
+  textLine('Вiдвантажено товару:', true);
+  items.forEach(it => {
+    const qty = (+it.qty).toFixed(3).replace(/\.?0+$/, '');
+    pairLine('  ' + it.name, qty + (it.unit ? ' x ' + it.unit : ''));
+  });
+  textLine('------------------------------');
+  pairLine('ВСЬОГО ПО НАКЛАДНИХ:', qMoney(t.total));
+  push([0x0A]);
+
+  textLine('Розрахунки:', true);
+  pairLine('  Вiдстрочка платежу', qMoney(t.otsr));
+  pairLine('  Оплата на картку', qMoney(t.card));
+  pairLine('  Сервiс', qMoney(t.service));
+  pairLine('  Факт. платiж', qMoney(t.fact));
+  textLine('==============================');
+  pairLine('НА РУКАХ:', qMoney(t.hand));
+  textLine('(факт. платiж + сервiс)');
+  textLine('==============================');
+
+  push([0x0A]);
+  textLine('Пiдпис ТП: ______________');
+  push([0x0A]);
+  textLine('Прийняв:   ______________');
+
+  push([0x0A, 0x0A, 0x0A]);
+  push([GS, 0x56, 0x00]);
+
+  return new Uint8Array(bytes);
+}
+
+
+
+// Отправленные накладные — чтобы ленту можно было перепечатать,
+// если печать сорвалась или торговый закрыл форму
+const QI_SENT_KEY = 'crm_sent_inv';
+
+function qiSentLoad() {
+  try { return JSON.parse(localStorage.getItem(QI_SENT_KEY) || '[]'); }
+  catch (e) { return []; }
+}
+function qiSentSave(list) {
+  // Держим только сегодняшние — вчерашние бухгалтеру уже сданы
+  try { localStorage.setItem(QI_SENT_KEY, JSON.stringify(list)); } catch (e) {}
+}
+
+let _lastBundleForPrint = null;
+let _lastBundleNotSent   = 0;
+
+function showDayBundle(list, failCount) {
+  if (!list.length) return;
+  _lastBundleForPrint = list;
+  _lastBundleNotSent   = failCount || 0;
+
+  const t = qiTotals(list);
+  const items = qiAggItems(list);
+
+  // Каждая накладная — полноценным чеком, как печаталась клиенту
+  let html = '';
+  list.forEach((r, idx) => {
+    const inv = r.inv || r;
+    if (idx > 0) {
+      // Разделитель между чеками — имитация линии отрыва ленты
+      html += `<div style="margin:22px -4px;border-top:2px dashed #bbb"></div>`;
+    }
+    html += `<div style="text-align:right;font-size:11px;color:#aaa;margin-bottom:4px">чек ${idx + 1} з ${list.length}</div>`;
+    html += invoiceReceiptHtml(inv);
+  });
+
+  // ── Сводка за день ──
+  html += `<div style="margin:24px -4px 0;border-top:3px double #333"></div>`;
+  html += `<div style="text-align:center;margin:14px 0">
+    <div style="font-size:16px;font-weight:800;letter-spacing:.03em">ПІДСУМОК ЗА ДЕНЬ</div>
+    <div style="font-size:12px;color:#888;margin-top:2px">накладних: ${list.length}</div>
+  </div>`;
+
+  html += '<div class="summary-section">Відвантажено товару</div>';
+  items.forEach(it => {
+    const qty = (+it.qty).toFixed(3).replace(/\.?0+$/, '');
+    html += `<div class="summary-row"><div class="sl">${qEsc(it.name)}</div>` +
+            `<div class="sv"><b>${qty}</b>` +
+            `<span style="color:#888;font-weight:400"> × ${qEsc(it.unit)}</span>` +
+            `<span style="color:#888;font-weight:400"> · </span>${qMoney(it.sum)}</div></div>`;
+  });
+  html += `<div class="summary-row"><div class="sl"><b>Всього по накладних</b></div><div class="sv"><b>${qMoney(t.total)} грн</b></div></div>`;
+
+  html += '<div class="summary-section">Розрахунки</div>';
+  html += `<div class="summary-row"><div class="sl">Відстрочка платежу</div><div class="sv">${qMoney(t.otsr)} грн</div></div>`;
+  html += `<div class="summary-row"><div class="sl">Оплата на картку</div><div class="sv">${qMoney(t.card)} грн</div></div>`;
+  html += `<div class="summary-row"><div class="sl">Сервіс</div><div class="sv">${qMoney(t.service)} грн</div></div>`;
+  html += `<div class="summary-row"><div class="sl">Факт. платіж</div><div class="sv">${qMoney(t.fact)} грн</div></div>`;
+
+  html += '<div class="summary-section">На руках</div>';
+  html += `<div class="summary-row" style="font-size:16px"><div class="sl"><b>Факт. платіж + сервіс</b></div>` +
+          `<div class="sv" style="color:#2C6E49"><b>${qMoney(t.hand)} грн</b></div></div>`;
+
+  if (failCount) {
+    html += `<div class="summary-row" style="margin-top:10px"><div class="sl" style="color:#A32C1E">` +
+            `Не відправлено накладних</div><div class="sv" style="color:#A32C1E">${failCount}</div></div>`;
+  }
+
+  document.getElementById('summary-subtitle').textContent =
+    `Відправлено накладних: ${list.length}`;
+  document.getElementById('summary-body').innerHTML = html;
+
+  let printBtn = document.getElementById('summary-print-btn');
+  if (!printBtn) {
+    printBtn = document.createElement('button');
+    printBtn.id = 'summary-print-btn';
+    printBtn.className = 'summary-close';
+    printBtn.style.background = 'var(--accent)';
+    printBtn.style.color = '#fff';
+    printBtn.style.marginBottom = '8px';
+    document.querySelector('.summary-box').insertBefore(printBtn, document.querySelector('.summary-close'));
+  }
+  printBtn.style.display = '';
+  printBtn.textContent = '🖨️ Друк стрічки';
+  printBtn.onclick = doPrintDayBundle;
+
+  document.getElementById('summary-modal').classList.add('open');
+}
+
+// Показать ленту повторно — накладные уже в таблице, печатается только бумага
+function qiReprintBundle() {
+  const sent = qiSentLoad();
+  if (!sent.length) { showToast('Нет отправленных накладных', true); return; }
+  showDayBundle(sent, 0);
+}
+
+async function _doPrintDayBundle_inner() {
+  const list = _lastBundleForPrint;
+  if (!list || !list.length) { showToast('Нет данных для печати', true); return; }
+
+  setPrintStatus('Подключение…');
+  let char = await reconnectPrinter();
+  if (!char) char = await connectPrinter();
+  if (!char) return;
+
+  // Внутри куска — как раньше, мелкими порциями с короткой паузой.
+  async function sendChunked(data) {
+    const CHUNK = 180;
+    for (let i = 0; i < data.length; i += CHUNK) {
+      await btWrite(char, data.slice(i, i + CHUNK));
+      await new Promise(r => setTimeout(r, 40));
+    }
+  }
+
+  const skipped = [];
+
+  try {
+    setPrintStatus('Печать ленты: подготовка…');
+    await sendChunked(escposBundleHeader(list, _lastBundleNotSent));
+
+    // Между чеками — пауза побольше. Дешёвый принтер физически не
+    // успевает пропечатать данные так быстро, как их можно передать по
+    // BLE; без пауз буфер переполняется и хвост ленты просто теряется.
+    // Пауза между чеками даёт головке время опустошить буфер, как
+    // отрез бумаги на кассе.
+    for (let i = 0; i < list.length; i++) {
+      setPrintStatus(`Печать ленты: чек ${i + 1} из ${list.length}…`);
+
+      // Один сбойный чек не должен обрывать всю оставшуюся ленту.
+      // На длинной пачке (30-40+) редкая ошибка связи посреди печати —
+      // ожидаемая вещь, а не повод остановиться на середине.
+      // Пробуем этот чек дважды, не получилось — пропускаем и идём дальше.
+      let ok = false;
+      for (let attempt = 0; attempt < 2 && !ok; attempt++) {
+        try {
+          await sendChunked(escposBundleInvoice(list[i], i, list.length));
+          ok = true;
+        } catch (e) {
+          if (attempt === 0) await new Promise(r => setTimeout(r, 500));
+        }
+      }
+      if (!ok) skipped.push(i + 1);
+
+      await new Promise(r => setTimeout(r, 350));
+    }
+
+    setPrintStatus('Печать ленты: сводка…');
+    await sendChunked(escposBundleSummary(list));
+
+    if (skipped.length) {
+      showToast('Не пропечатались чеки: ' + skipped.join(', ') + ' — принтер сбойнул на них, остальное прошло', true);
+    }
+
+    setPrintStatus('Готово');
+  } catch (e) {
+    setPrintStatus('Ошибка печати');
+    showToast('Ошибка печати: ' + e.message, true);
+  }
+}
+
+// ── Повторная печать накладной из очереди ─────────────────────────────────
+function qiPrint(id) {
+  const r = qiLoad().find(x => x.id === id);
+  if (!r || !r.inv) { showToast('Накладная не найдена', true); return; }
+  // Показываем тот же чек, что и при сохранении — печать уже из него
+  showInvoiceReceipt(r.inv);
+}
+
+// ── Печать сводки по порциям для отложенного визита ───────────────────────
+// Считает порции тем же способом, что и экран: разница с прошлым показанием.
+
+function escposPortions(q, rows, total, model) {
+  const bytes = [];
+  const push  = arr => arr.forEach(b => bytes.push(b));
+  const ESC = 0x1B, GS = 0x1D;
+  const WIDTH = 32;
+
+  push([ESC, 0x40]);
+  escposSetCodepage(push);
+
+  function textLine(str, bold) {
+    if (bold) push([ESC, 0x45, 0x01]);
+    push(encodeCyrillic(String(str)));
+    push([0x0A]);
+    if (bold) push([ESC, 0x45, 0x00]);
+  }
+  // Название слева, число справа — выравнивание по ширине ленты
+  function pairLine(left, right) {
+    const l = String(left), r = String(right);
+    const free = WIDTH - r.length;
+    if (l.length <= free - 1) {
+      textLine(l + ' '.repeat(free - l.length) + r);
+    } else {
+      textLine(l.slice(0, free - 1));
+      textLine(' '.repeat(WIDTH - r.length) + r);
+    }
+  }
+
+  push([ESC, 0x61, 0x01]);           // центр
+  textLine('MEGA UG COFFEE', true);
+  textLine('ЗВIТ ПО ПОРЦIЯХ', true);
+  textLine('------------------------------');
+
+  push([ESC, 0x61, 0x00]);           // влево
+  textLine('Клiєнт: ' + q.client);
+  textLine('Дата: ' + q.ds);
+  if (q.serial) textLine('Апарат: ' + q.serial);
+  if (model)    textLine('Модель: ' + model);
+  textLine('Торговий: ' + (CFG.label || CFG.name));
+  textLine('------------------------------');
+
+  rows.forEach(r => {
+    const name = r.name + (r.size ? ' ' + r.size : '');
+    pairLine(name, r.porc === null ? '?' : String(r.porc));
+  });
+
+  textLine('------------------------------');
+  pairLine('ВСЬОГО ПОРЦIЙ:', String(total));
+  if (rows.some(r => r.porc === null)) {
+    textLine('');
+    textLine('? — немає попереднього');
+    textLine('    показника');
+  }
+
+  push([0x0A, 0x0A, 0x0A]);
+  push([GS, 0x56, 0x00]);
+  return new Uint8Array(bytes);
+}
+
+// Что печатать — запоминаем между показом формы и нажатием «Печать»
+let _lastPortionsForPrint = null;
+
+function qPrintPortions(id) {
+  const list = qLoad();
+  const q = list.find(x => x.id === id);
+  if (!q) return;
+
+  // Порции по каждому напитку
+  const rows = [];
+  let total = 0;
+  (q.drinks || []).forEach(d => {
+    const cur = parseInt(d.val) || 0;
+    if (!cur) return;
+    const prev = qPrevCounterVal(q, d, list);
+    if (prev === null) { rows.push({ name: d.name, size: d.size, porc: null }); return; }
+    const delta = cur - prev;
+    total += delta;
+    rows.push({ name: d.name, size: d.size, porc: delta });
+  });
+
+  if (!rows.length) { showToast('В визите нет снятых счётчиков', true); return; }
+
+  // Модель аппарата — из справочника оборудования
+  let model = '';
+  const eq = (equipmentData[q.client] || []).find(m => String(m.id).trim() === String(q.serial).trim());
+  if (eq) model = eq.model || '';
+
+  _lastPortionsForPrint = { q, rows, total, model };
+  showPortionsPreview(q, rows, total, model);
+}
+
+// Форма сводки перед печатью — то же, что чек у накладной
+function showPortionsPreview(q, rows, total, model) {
+  const hasUnknown = rows.some(r => r.porc === null);
+
+  let html = `<div style="text-align:center;margin-bottom:14px">
+    <div style="font-size:13px;color:#888;letter-spacing:.04em">Ароматна кава</div>
+    <div style="font-size:22px;font-weight:800;letter-spacing:.03em;margin-top:2px">MEGA UG COFFEE</div>
+    <div style="font-size:12px;color:#888;margin-top:4px">ЗВIТ ПО ПОРЦIЯХ</div>
+  </div>`;
+  html += `<div style="border-top:1px solid #ddd;margin:10px 0"></div>`;
+
+  const row = (l, v) => `<div class="summary-row"><div class="sl">${l}</div><div class="sv">${v}</div></div>`;
+  html += row('Клиент', qEsc(q.client));
+  html += row('Дата', q.ds);
+  if (q.serial) html += row('Аппарат', qEsc(q.serial));
+  if (model)    html += row('Модель', qEsc(model));
+  html += row('Торговый', qEsc(CFG.label || CFG.name));
+
+  html += '<div class="summary-section">Порции по напиткам</div>';
+  rows.forEach(r => {
+    const name = qEsc(r.name) + (r.size ? ' <span style="color:#888">· ' + r.size + ' мл</span>' : '');
+    const val  = r.porc === null
+      ? '<span style="color:#888">нет данных</span>'
+      : `<b>${r.porc}</b>`;
+    html += `<div class="summary-row"><div class="sl">${name}</div><div class="sv">${val}</div></div>`;
+  });
+
+  html += '<div class="summary-section">Итого</div>';
+  html += `<div class="summary-row" style="font-size:16px"><div class="sl"><b>Всего порций</b></div>` +
+          `<div class="sv" style="color:#2C6E49"><b>${total}</b></div></div>`;
+
+  if (hasUnknown) {
+    html += `<div style="font-size:11px;color:#888;margin-top:10px;line-height:1.5">` +
+            `По части напитков нет предыдущего показания — они не вошли в итог.</div>`;
+  }
+
+  document.getElementById('summary-subtitle').textContent = 'Сводка по порциям';
+  document.getElementById('summary-body').innerHTML = html;
+
+  let printBtn = document.getElementById('summary-print-btn');
+  if (!printBtn) {
+    printBtn = document.createElement('button');
+    printBtn.id = 'summary-print-btn';
+    printBtn.className = 'summary-close';
+    printBtn.style.background = 'var(--accent)';
+    printBtn.style.color = '#fff';
+    printBtn.style.marginBottom = '8px';
+    document.querySelector('.summary-box').insertBefore(printBtn, document.querySelector('.summary-close'));
+  }
+  printBtn.style.display = '';
+  printBtn.textContent = '🖨️ Печать';
+  printBtn.onclick = doPrintPortions;
+
+  document.getElementById('summary-modal').classList.add('open');
+}
+
+async function _doPrintPortions_inner() {
+  const p = _lastPortionsForPrint;
+  if (!p) { showToast('Нет данных для печати', true); return; }
+
+  setPrintStatus('Подключение…');
+  let char = await reconnectPrinter();
+  if (!char) char = await connectPrinter();
+  if (!char) return;
+
+  try {
+    setPrintStatus('Печать…');
+    const data = escposPortions(p.q, p.rows, p.total, p.model);
+    const CHUNK = 180;
+    for (let i = 0; i < data.length; i += CHUNK) {
+      await btWrite(char, data.slice(i, i + CHUNK));
+      await new Promise(r => setTimeout(r, 40));
+    }
     setPrintStatus('Готово');
   } catch (e) {
     setPrintStatus('Ошибка печати');
@@ -3009,7 +5130,10 @@ async function submitNewClient(){
     const ncDate = _ncDateRaw
       ? (d => `${d[2]}.${d[1]}.${d[0]}`)((_ncDateRaw).split('-'))
       : today;
-    const cr=[name,name,v('nc-type'),v('nc-address'),v('nc-contact'),v('nc-extra'),'Да',v('nc-day'),CFG.name]; // коеф в Справ.Клиенты не передаём
+    // Доп. инвентарь (F) в таблицу не пишем — он только для сводки-скриншота,
+    // как прайс, сервис и отсрочка. Позицию оставляем пустой: скрипт ждёт
+    // массив [A,B,C,D,E,F,K,L,M], и если её убрать — колонки съедут.
+    const cr=[name,name,v('nc-type'),v('nc-address'),v('nc-contact'),'','Да',v('nc-day'),CFG.name]; // коеф в Справ.Клиенты не передаём
     const er=[mid,name,v('nc-model'),ncDate,'','активна',String(v('nc-koef')||0.01).replace('.',','),v('nc-note')];
     const drs=[];
     let drOrder=1;
@@ -3021,6 +5145,14 @@ async function submitNewClient(){
       const ne=document.getElementById(`nd-name-${i}`);
       const dn=(sel&&sel.value&&sel.value!=='другой...')?sel.value.trim():(ne?ne.value.trim():'');
       if(!dn)continue;
+      // Один напиток с разными стаканами — норма, с одинаковым — ошибка
+      const _sz = v(`nd-size-${i}`);
+      const _dup = drs.find(x => String(x[1]).toLowerCase() === dn.toLowerCase() &&
+                                 String(x[5]) === String(_sz));
+      if (_dup) {
+        showToast('Напиток «' + dn + '»' + (_sz ? ' со стаканом ' + _sz : '') + ' указан дважды', true);
+        return;
+      }
       // col O = порядковый номер напитка (для сортировки в Справ. расх. кофе)
       drs.push([name,dn,mid,ncDate,'',v(`nd-size-${i}`),'',v(`nd-mol-${i}`),v(`nd-vis-${i}`),v(`nd-shok-${i}`),v(`nd-moroz-${i}`),'','','',drOrder++]);
     }
@@ -3043,7 +5175,7 @@ async function submitNewClient(){
     const ncZayMoroz = v('nc-zay-moroz');
     if(ncZayKofe||ncZayMol||ncZayVis||ncZayShok||ncZayMoroz) {
       const tp = (clientsData.find(c=>c.name===name)?.tp) || CFG.name;
-      const firstVisitRow = [name, ncDate, tp, 'Доп.загрузка', '', '', '', '', '',
+      const firstVisitRow = [name, ncDate, tp, 'Новый клиент', '', '', '', '', '',
         ncZayKofe, ncZayMol, ncZayVis, ncZayShok, ncZayMoroz];
       ncPromises.push(scriptPost({action:'addVisit', row:firstVisitRow}));
     }
@@ -3074,6 +5206,9 @@ function switchTab(tab, btn) {
   document.getElementById('page-'+tab).classList.add('active');
   btn.classList.add('active');
   if(tab==='history') renderHistory();
+  if(tab==='queue') qRenderAll();
+  if(tab==='equip') eqRender();
+  if(tab==='sum') sumFillClients();
   if(tab==='addclient'){
     document.getElementById('nc-drinks-list').innerHTML='';drinkRowCount=0;addDrinkRow();
     // Автозаполнение сегодняшней даты
@@ -3092,6 +5227,46 @@ function showToast(msg, isError=false) {
   setTimeout(()=>t.classList.remove('show'),3000);
 }
 
+
+// ── Обёртки: держат экран включённым на время операции ────────────────────
+async function qSendAll(silent) {
+  await wakeOn();
+  try { return await _qSendAll_inner(silent); }
+  finally { await wakeOff(); }
+}
+async function qSendOneClick(id) {
+  await wakeOn();
+  try { return await _qSendOneClick_inner(id); }
+  finally { await wakeOff(); }
+}
+async function qiSendAll() {
+  await wakeOn();
+  try { return await _qiSendAll_inner(); }
+  finally { await wakeOff(); }
+}
+async function qfSendAll() {
+  await wakeOn();
+  try { return await _qfSendAll_inner(); }
+  finally { await wakeOff(); }
+}
+async function printInvoiceReceipt() {
+  await wakeOn();
+  try { return await _printInvoiceReceipt_inner(); }
+  finally { await wakeOff(); }
+}
+async function doPrintDayBundle() {
+  await wakeOn();
+  try { return await _doPrintDayBundle_inner(); }
+  finally { await wakeOff(); }
+}
+async function doPrintPortions() {
+  await wakeOn();
+  try { return await _doPrintPortions_inner(); }
+  finally { await wakeOff(); }
+}
+
+// Версия для iOS-справочника: списка пользователей нет, вход по ссылке.
+qUpdateBadge();
 loadConfig();
 </script>
 
