@@ -296,6 +296,9 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-hei
     <button class="nav-tab" id="nav-equip" onclick="switchTab('equip',this)">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h8M8 14h4"/></svg>Аппараты
     </button>
+    <button class="nav-tab" id="nav-problems" onclick="switchTab('problems',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/></svg>Проблемы
+    </button>
     <button class="nav-tab" id="nav-queue" onclick="switchTab('queue',this)">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>Отправка<span class="q-badge" id="q-badge" style="display:none">0</span>
     </button>
@@ -341,6 +344,12 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-hei
     <input class="eq-search" id="eq-search" placeholder="Поиск: клиент, серийный номер, адрес…" oninput="eqRender()">
     <div class="eq-count" id="eq-count"></div>
     <div id="eq-list"></div>
+  </div>
+
+  <!-- ══ ПРОБЛЕМЫ (только админ) ══ -->
+  <div id="page-problems" class="page">
+    <div class="eq-count" id="problems-count"></div>
+    <div id="problems-list"></div>
   </div>
 
   <!-- ══ ОЧЕРЕДЬ ОТПРАВКИ ══ -->
@@ -528,20 +537,14 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-hei
       <button class="btn-load" onclick="loadDash()">Загрузить</button>
     </div>
 
-    <!-- ПЕРИОД — только для админов и техников, торговым не показывается -->
+    <!-- Только для админов и техников, торговым не показывается.
+         Раньше это поле было внутри блока «Считать за период» — тот
+         блок убрали, а этот чекбокс сохранили отдельно. -->
     <div id="dash-period-block" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px">
-      <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer">
-        <input type="checkbox" id="dash-period-mode" onchange="onDashPeriodModeToggle()" style="width:16px;height:16px;cursor:pointer">
-        Считать за период
+      <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer;white-space:nowrap">
+        <input type="checkbox" id="dash-exclude-tech" style="width:16px;height:16px;cursor:pointer">
+        Без визитов техника
       </label>
-      <div id="dash-period-fields" style="display:none;gap:8px;flex-wrap:wrap;align-items:center;flex:1">
-        <input type="date" id="dash-period-from" style="flex:1;min-width:130px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:9px 10px;color:var(--text);font-family:var(--font-body);font-size:13px">
-        <input type="date" id="dash-period-to" style="flex:1;min-width:130px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:9px 10px;color:var(--text);font-family:var(--font-body);font-size:13px">
-        <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer;white-space:nowrap">
-          <input type="checkbox" id="dash-exclude-tech" style="width:16px;height:16px;cursor:pointer">
-          Без визитов техника
-        </label>
-      </div>
     </div>
     <div id="dash-content"><div class="empty-state">Выберите клиента и нажмите «Загрузить»</div></div>
   </div>
@@ -778,7 +781,12 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-hei
     <div class="section-title" style="margin-top:20px">Оплата</div>
     <div class="input-grid">
       <div class="input-group"><label>Факт. платёж</label><input inputmode="decimal" type="number" id="inv-fact" step="0.01" min="0" placeholder="0.00"><div class="unit">грн</div></div>
-      <div class="input-group"><label>Отсрочка платежа</label><input inputmode="decimal" type="number" id="inv-otsr" step="0.01" min="0" placeholder="0.00"><div class="unit">грн</div></div>
+      <div class="input-group">
+        <label>Отсрочка платежа</label>
+        <input inputmode="decimal" type="text" id="inv-otsr" placeholder="0.00 или 5000-1200-800" onblur="evalCalcField('inv-otsr')">
+        <div class="unit">грн</div>
+        <div style="font-size:10px;color:var(--muted);margin-top:2px">Можно вводить пример: 5000-1200-800</div>
+      </div>
       <div class="input-group"><label>Сервис</label><input inputmode="decimal" type="number" id="inv-service" step="0.01" min="0" placeholder="0.00"><div class="unit">грн</div></div>
       <div class="input-group"><label>Оплата на карту</label><input inputmode="decimal" type="number" id="inv-card" step="0.01" min="0" placeholder="0.00"><div class="unit">грн</div></div>
     </div>
@@ -1096,6 +1104,80 @@ function eqNorms(d) {
   return parts.join(' · ') || 'граммажи не заданы';
 }
 
+// ══ ПРОБЛЕМЫ: подсыпы и перерасходы со всех торговых ═══════════════════════
+// Данные собирает ночной агрегатор из личных листов «Подсыпы» каждого
+// торгового в общую таблицу — здесь просто читаем готовое по тому же
+// адресу, что и остальные админские вкладки. Грузится не при входе,
+// а по факту открытия вкладки — раздел смотрят нечасто, незачем таскать
+// эти данные в каждом запуске приложения.
+let _problemsData = null;   // кэш на время сессии, пока вкладку не обновят вручную
+
+async function problemsRender(forceReload) {
+  const box = document.getElementById('problems-list');
+  const cnt = document.getElementById('problems-count');
+  if (!box) return;
+
+  if (!_problemsData || forceReload) {
+    box.innerHTML = '<div class="q-empty">Загружаем…</div>';
+    try {
+      const raw = await scriptGet('Подсыпы');
+      // Первая строка — заголовки, отбрасываем. Колонка ТП уже вырезана
+      // сервером. Остаётся: Дата, Клиент, Торговый, Товар, Подсып, Перерасход
+      _problemsData = (raw || []).slice(1).filter(r => r[0]);
+    } catch (e) {
+      box.innerHTML = '<div class="q-empty">Не удалось загрузить: ' + qEsc(e.message) + '</div>';
+      return;
+    }
+  }
+
+  // Жёсткое ограничение супервайзера — то же самое scope, что режет
+  // clientsData/visitsData на остальных вкладках. Без этого супервайзер
+  // видел бы проблемы вообще всех торговых, а не только своих, стоило
+  // ему не выбрать конкретного человека в верхнем фильтре.
+  let rows = _problemsData.slice();
+  const scope = myScope();
+  if (scope) rows = rows.filter(r => scope.includes(String(r[2] || '').trim()));
+
+  // А это уже необязательное сужение — конкретный торговый в фильтре
+  // сверху, работает ВНУТРИ того, что и так разрешено по scope
+  if (_tpFilter) rows = rows.filter(r => String(r[2] || '').trim() === _tpFilter);
+
+  // Новые сверху. dKey возвращает строку вида "20260824" — сравниваем
+  // как строки через localeCompare, не как числа.
+  rows.sort((a, b) => dKey(b[0]).localeCompare(dKey(a[0])));
+
+  if (!rows.length) {
+    cnt.textContent = '';
+    box.innerHTML = '<div class="q-empty">Подсыпов и перерасходов не найдено' +
+      (_tpFilter ? ' у ' + qEsc(_tpFilter) : '') + '.</div>';
+    return;
+  }
+
+  const podCount = rows.filter(r => qNum(r[4]) > 0).length;
+  const perCount = rows.filter(r => qNum(r[5]) > 0).length;
+  cnt.textContent = `Подсыпов: ${podCount} · Перерасходов: ${perCount}`;
+
+  box.innerHTML = rows.map(r => {
+    const [ds, client, tp, tovar, podsyp, pererashod] = r;
+    const isPod = qNum(podsyp) > 0;
+    const val = isPod ? qNum(podsyp) : qNum(pererashod);
+    const label = isPod ? 'Подсип' : 'Перерасход';
+    const color = isPod ? 'var(--accent)' : '#A32C1E';
+    return `
+      <div class="eq-card">
+        <div class="eq-head" style="cursor:default">
+          <div class="eq-head-main">
+            <div class="eq-cl">${qEsc(client)}</div>
+            <div class="eq-sn">${qEsc(ds)} · ${qEsc(tp)} · ${qEsc(tovar)}</div>
+          </div>
+          <div style="font-family:var(--font-head);font-size:14px;font-weight:700;color:${color};white-space:nowrap">
+            ${label} ${val.toFixed(1).replace('.', ',')} кг
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
 function eqRender() {
   const box = document.getElementById('eq-list');
   const cnt = document.getElementById('eq-count');
@@ -1166,6 +1248,178 @@ function eqRender() {
         </div>` : ''}
       </div>`;
   }).join('');
+}
+
+// ══ ПОДСЫП: сверка остатков с расчётной нормой ═══════════════════════════
+// Логика повторяет ту же погрешность, что уже считается в таблицах:
+// остаток последнего визита со счётчиками + отгрузки за прошедший
+// период (не включая сегодняшнюю) − расчётные продажи (порции за
+// период × граммаж на порцию) = ожидаемый остаток. Если торговый ввёл
+// остаток больше ожидаемого на 0,5 кг и больше по какому-то из пяти
+// компонентов — считаем, что был подсып, и предупреждаем прямо
+// в момент сохранения визита, а не через день при сверке.
+
+const PODSYP_THRESHOLD = 0.5; // кг
+
+// Последний ПРЕДЫДУЩИЙ визит клиента, где реально снимались счётчики
+// (не «Доп.загрузка» / «Новый клиент»), с датой строго раньше текущей.
+// Последний ПРЕДЫДУЩИЙ визит клиента, где остатки введены НА ДАТУ,
+// когда реально были продажи (счётчики снимались). Остатки, введённые
+// в визите без свежих показаний — просто подтверждение цифры без
+// нового замера — точкой отсчёта не годятся: не с чем сверить расход
+// именно с той даты. При нескольких аппаратах остатки общие на клиента
+// и заполняются один раз за объезд (обычно на последнем аппарате),
+// поэтому дата ищется по клиенту в целом, а не по конкретному аппарату.
+function findReferenceVisit(client, beforeDs) {
+  const dk = dKey(beforeDs);
+
+  // Даты, когда по этому клиенту реально снимались счётчики
+  // (неважно по какому аппарату) — это и есть «были продажи»
+  const counterDates = new Set();
+  (window._allCounters || []).forEach(r => {
+    if (String(r[0]).trim() !== client) return;
+    const rk = dKey(fmtDate(r[2]));
+    if (rk && rk < dk) counterDates.add(rk);
+  });
+
+  let best = null, bestKey = null;
+  (visitsData || []).forEach(r => {
+    if (String(r[0]).trim() !== client) return;
+    const rk = dKey(fmtDate(r[1]));
+    if (!rk || rk >= dk) return;
+    if (!counterDates.has(rk)) return;   // в этот день счётчики не снимались
+    const hasOst = qNum(r[4])>0 || qNum(r[5])>0 || qNum(r[6])>0 || qNum(r[7])>0 || qNum(r[8])>0;
+    if (!hasOst) return;
+    if (!bestKey || rk > bestKey) { bestKey = rk; best = r; }
+  });
+  return best;
+}
+
+// Сумма заявки клиента за визиты в диапазоне [fromDs, toDs) —
+// включая заявку самого визита-опоры, исключая текущий визит
+function sumZayavkaInRange(client, fromDs, toDs) {
+  const fromK = dKey(fromDs), toK = dKey(toDs);
+  const sum = { kofe:0, mol:0, vis:0, shok:0, moroz:0 };
+  (visitsData || []).forEach(r => {
+    if (String(r[0]).trim() !== client) return;
+    const rk = dKey(fmtDate(r[1]));
+    if (!rk || rk < fromK || rk >= toK) return;
+    sum.kofe  += qNum(r[9]);
+    sum.mol   += qNum(r[10]);
+    sum.vis   += qNum(r[11]);
+    sum.shok  += qNum(r[12]);
+    sum.moroz += qNum(r[13]);
+  });
+  return sum;
+}
+
+// Расчётные продажи в кг — по ВСЕМ аппаратам клиента, а не только
+// по тому, что в текущей форме. Остаток общий на точку и расходуется
+// сразу всеми аппаратами, поэтому и сверять нужно суммарный расход.
+// Берём все визиты этого клиента за СЕГОДНЯШНЮЮ дату из очереди
+// (включая тот, что сохраняется прямо сейчас) — как раз то, что
+// торговый успел снять, объезжая точку.
+//
+// Ограничение: аппарат, который сегодня не трогали вообще (не заезжали
+// или забыли снять), в расчёт не попадёт — его расход просто не считаем,
+// проверить нечем. Это не баг, а честная граница того, что можно знать.
+function calcSalesKgForClientToday(client, ds, currentQ, list) {
+  const sum = { kofe:0, mol:0, vis:0, shok:0, moroz:0 };
+
+  const todays = (list || []).filter(o => o.client === client && o.ds === ds);
+  const already = todays.some(o => o.id === currentQ.id);
+  const all = already ? todays : todays.concat([currentQ]);
+
+  all.forEach(v => {
+    (v.drinks || []).forEach(d => {
+      const cur = parseInt(d.val) || 0;
+      if (!cur) return;
+      const info = qPrevCounterInfo(v, d, list);   // своя история на каждый аппарат — v.serial
+      const prev = info ? info.value : 0;
+      const delta = cur - prev;
+      if (delta <= 0) return;
+
+      const norm = (drinksData[client] || []).find(x =>
+        x.name === d.name && String(x.size || '') === String(d.size || ''));
+      if (!norm) return;
+
+      ['kofe','mol','vis','shok','moroz'].forEach(k => {
+        const g = parseFloat(norm[k]);
+        if (!isNaN(g) && g > 0) sum[k] += delta * g;   // граммаж уже в кг
+      });
+    });
+  });
+
+  return sum;
+}
+
+const PODSYP_LABELS = { kofe:'кофе', mol:'молоко', vis:'виски', shok:'шоколад', moroz:'мороженое' };
+
+// Главная проверка. Возвращает null, если сверять не с чем (первое
+// снятие у клиента) или расхождений не нашлось; иначе — два списка:
+// подсып (введённый остаток больше ожидаемого на 0,5 кг и больше) и
+// перерасход (введённый остаток МЕНЬШЕ ожидаемого на те же 0,5 кг —
+// расход по факту больше, чем показывают счётчики).
+function checkPodsyp(q, list) {
+  const ref = findReferenceVisit(q.client, q.ds);
+  if (!ref) return null;   // не с чем сравнивать — первое снятие
+
+  const refOst = { kofe: qNum(ref[4]), mol: qNum(ref[5]), vis: qNum(ref[6]), shok: qNum(ref[7]), moroz: qNum(ref[8]) };
+
+  const zay   = sumZayavkaInRange(q.client, fmtDate(ref[1]), q.ds);
+  const sales = calcSalesKgForClientToday(q.client, q.ds, q, list);
+
+  const podsypFlags = [], podsypDetails = [];
+  const pererashodFlags = [], pererashodDetails = [];
+
+  ['kofe','mol','vis','shok','moroz'].forEach(k => {
+    const expected = refOst[k] + zay[k] - sales[k];
+    const entered  = qNum(q.ost[k]);
+    const diff = entered - expected;
+    const kg = Math.round(diff * 10) / 10;
+    const label = PODSYP_LABELS[k] + ' ' + kg.toFixed(1).replace('.', ',').replace('-', '−') + ' кг';
+
+    if (diff >= PODSYP_THRESHOLD) {
+      podsypFlags.push(label);
+      podsypDetails.push({ component: PODSYP_LABELS[k], kg, type: 'подсип' });
+    } else if (diff <= -PODSYP_THRESHOLD) {
+      pererashodFlags.push(label);
+      pererashodDetails.push({ component: PODSYP_LABELS[k], kg, type: 'перерасход' });
+    }
+  });
+
+  if (!podsypFlags.length && !pererashodFlags.length) return null;
+  return { podsypFlags, podsypDetails, pererashodFlags, pererashodDetails };
+}
+
+// Модальное окно предупреждения — отдельное от summary-modal, чтобы не
+// конфликтовать с формой печати. Показывается в момент ОТПРАВКИ (см.
+// qSendOne), не сохранения — к этому моменту в очереди уже точно лежат
+// все визиты клиента за сегодня, включая второй-третий аппарат.
+// Возвращает промис, который разрешается по нажатию «Ок» — сама отправка
+// приостанавливается на это время, пока торговый не прочитает и не закроет.
+function askPodsypAck(result) {
+  return new Promise(resolve => {
+    let html = '';
+    if (result.podsypFlags.length) {
+      html += '<div style="margin-bottom:6px">Похоже, был подсып сверх нормы:</div>' +
+        result.podsypFlags.map(f => '<div style="font-weight:700;padding:4px 0">' + f + '</div>').join('');
+    }
+    if (result.pererashodFlags.length) {
+      if (html) html += '<div style="border-top:1px solid #ddd;margin:12px 0"></div>';
+      html += '<div style="margin-bottom:6px">Похоже, был перерасход сверх нормы:</div>' +
+        result.pererashodFlags.map(f => '<div style="font-weight:700;padding:4px 0;color:#A32C1E">' + f + '</div>').join('');
+    }
+
+    document.getElementById('podsyp-body').innerHTML = html;
+    document.getElementById('podsyp-modal').classList.add('open');
+
+    const btn = document.getElementById('podsyp-ok-btn');
+    btn.onclick = () => {
+      document.getElementById('podsyp-modal').classList.remove('open');
+      resolve();
+    };
+  });
 }
 
 // ══ УДЕРЖАНИЕ ЭКРАНА ══════════════════════════════════════════════════════
@@ -1268,7 +1522,8 @@ function qCollectFromForm() {
     ost, zay, drinks,
     gen: v('general-counter'),
     eng: v('engineer-counter'),
-    sent: { visit:false, counters:false, gen:false },
+    sent: { visit:false, counters:false, gen:false, podsyp:false },
+    podsypChecked: false,   // сверка подсыпа/перерасхода — только один раз, в момент отправки
     lastError: '',
   };
 }
@@ -1312,6 +1567,22 @@ async function qSendOne(q) {
     await scriptPost({ action:'addGenCounters', row:[q.client, q.serial, q.ds, q.gen||'', q.eng||''] }, 1, 25000, q.targetUrl);
     q.sent.gen = true; persist();
   }
+
+  // Уведомление о подсыпе — попутный запрос, не должен мешать отправке
+  // самого визита. Если не пройдёт с первого раза — не страшно, это
+  // просто копия для учёта, сам визит уже записан.
+  if (q.podsypFlags && q.podsypFlags.length && !q.sent.podsyp) {
+    try {
+      await scriptPost({
+        action: 'addPodsyp',
+        row: { client: q.client, ds: q.ds, tp: CFG.label || CFG.name, details: q.podsypFlags }
+      }, 0, 15000, q.targetUrl);
+      q.sent.podsyp = true; persist();
+    } catch (e) {
+      console.warn('Подсып не записан в таблицу:', e.message);
+    }
+  }
+
   return true;
 }
 
@@ -1346,6 +1617,31 @@ async function _qSendAll_inner(silent) {
   return fail === 0;
 }
 
+// Расчётные продажи в кг для одной карточки визита — та же дельта,
+// что и в чеке порций, только по этому конкретному аппарату. Считается
+// заново при каждой отрисовке очереди, а не хранится на визите —
+// значения в очереди можно редактировать (заявку, счётчики), поэтому
+// пересчёт должен быть живым.
+function calcSalesKgForVisit(q, list) {
+  const sum = { kofe:0, mol:0, vis:0, shok:0, moroz:0 };
+  (q.drinks || []).forEach(d => {
+    const cur = parseInt(d.val) || 0;
+    if (!cur) return;
+    const info = qPrevCounterInfo(q, d, list);
+    const prev = info ? info.value : 0;
+    const delta = cur - prev;
+    if (delta <= 0) return;
+    const norm = (drinksData[q.client] || []).find(x =>
+      x.name === d.name && String(x.size || '') === String(d.size || ''));
+    if (!norm) return;
+    ['kofe','mol','vis','shok','moroz'].forEach(k => {
+      const g = parseFloat(norm[k]);
+      if (!isNaN(g) && g > 0) sum[k] += delta * g;   // граммаж уже в кг
+    });
+  });
+  return sum;
+}
+
 // ── Отрисовка вкладки ─────────────────────────────────────────────────────
 function qRender() {
   const box = document.getElementById('q-list');
@@ -1371,6 +1667,7 @@ function qRender() {
     if (q.sent.visit) done.push('визит');
     if (q.sent.counters) done.push('счётчики');
     if (q.sent.gen) done.push('общий');
+    if (q.sent.podsyp) done.push('подсип');
 
     html += `
       <div class="q-card ${q.lastError ? 'q-bad' : ''}" id="qc-${q.id}">
@@ -1388,9 +1685,9 @@ function qRender() {
           <div class="q-sec">Дата</div>
           <div class="q-fld"><input type="text" id="qf-ds-${q.id}" value="${q.ds}" placeholder="ДД.ММ.ГГГГ"></div>
 
-          <div class="q-sec">Остатки у клиента</div>
+          <div class="q-sec">Остатки у клиента${q.ostLocked ? ' <span style="color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0">🔒 зафиксировано при снятии счётчиков</span>' : ''}</div>
           <div class="q-grid">
-            ${Q_FIELDS.map(k => `<div class="q-fld"><label>${qLbl(k)}</label><input type="number" inputmode="decimal" step="0.001" id="qf-ost-${k}-${q.id}" value="${q.ost[k]}"></div>`).join('')}
+            ${Q_FIELDS.map(k => `<div class="q-fld"><label>${qLbl(k)}</label><input type="number" inputmode="decimal" step="0.001" id="qf-ost-${k}-${q.id}" value="${q.ost[k]}"${q.ostLocked ? ' disabled style="opacity:.6"' : ''}></div>`).join('')}
           </div>
 
           <div class="q-sec">Заявка</div>
@@ -1411,6 +1708,16 @@ function qRender() {
 
           <div class="q-sec">Пожелание</div>
           <div class="q-fld"><textarea rows="2" id="qf-note-${q.id}">${qEsc(q.note)}</textarea></div>
+
+          ${(() => {
+            const sk = calcSalesKgForVisit(q, list);
+            const parts = ['kofe','mol','vis','shok','moroz']
+              .filter(k => sk[k] > 0)
+              .map(k => PODSYP_LABELS[k] + ' ' + sk[k].toFixed(2).replace('.', ','));
+            return parts.length ? `
+          <div class="q-sec">Расчётные продажи, кг</div>
+          <div style="font-size:12px;color:var(--muted);padding:2px 0 4px">${parts.join(' · ')}</div>` : '';
+          })()}
 
           <div class="q-acts">
             <button class="q-save" onclick="qSaveEdit('${q.id}')">Сохранить</button>
@@ -1436,14 +1743,19 @@ function qDateKey(ds) {
 // Повторяет логику MAXIFS из таблицы: максимум за дату СТРОГО раньше визита.
 // Учитывает и уже отложенные визиты — если их два подряд по одной машине,
 // второй считается от первого, как потом посчитает и таблица.
-function qPrevCounterVal(q, d, queueList) {
+// Возвращает и значение, и дату предыдущего показания — значение нужно
+// для дельты (порций), дата нужна для периода на чеке (см. ниже).
+// Выбирается МАКСИМАЛЬНОЕ показание среди всех дат строго до текущей
+// (а не просто последнее по дате) — так же, как раньше вела себя
+// qPrevCounterVal, чтобы не менять поведение расчёта дельты.
+function qPrevCounterInfo(q, d, queueList) {
   const dk = qDateKey(q.ds);
   if (!dk) return null;
   const cl = String(q.client || '').trim();
   const sr = String(q.serial || '').trim();
   const nm = String(d.name   || '').trim();
   const sz = parseInt(d.size) || 0;
-  let best = null;
+  let best = null, bestDate = null;
 
   (window._allCounters || []).forEach(r => {
     if (String(r[0] || '').trim() !== cl) return;
@@ -1452,7 +1764,7 @@ function qPrevCounterVal(q, d, queueList) {
     if ((parseInt(r[4]) || 0) !== sz) return;
     if (qDateKey(r[2]) >= dk) return;
     const v = parseFloat(r[5]);
-    if (!isNaN(v) && (best === null || v > best)) best = v;
+    if (!isNaN(v) && (best === null || v > best)) { best = v; bestDate = fmtDate(r[2]); }
   });
 
   (queueList || []).forEach(o => {
@@ -1465,11 +1777,17 @@ function qPrevCounterVal(q, d, queueList) {
       if (String(od.name || '').trim() !== nm) return;
       if ((parseInt(od.size) || 0) !== sz) return;
       const v = parseFloat(od.val);
-      if (!isNaN(v) && v > 0 && (best === null || v > best)) best = v;
+      if (!isNaN(v) && v > 0 && (best === null || v > best)) { best = v; bestDate = o.ds; }
     });
   });
 
-  return best;
+  return best === null ? null : { value: best, date: bestDate };
+}
+
+// Только значение — для мест, где дата не нужна
+function qPrevCounterVal(q, d, queueList) {
+  const info = qPrevCounterInfo(q, d, queueList);
+  return info ? info.value : null;
 }
 
 // Пересчитывает порции в карточке. Вызывается при вводе и после отрисовки.
@@ -1478,7 +1796,7 @@ function qRecalcPortions(id) {
   const q = list.find(x => x.id === id);
   if (!q) return;
 
-  let total = 0, unknown = 0;
+  let total = 0;
   (q.drinks || []).forEach((d, i) => {
     const el  = document.getElementById(`qp-${id}-${i}`);
     const inp = document.getElementById(`qf-dr-${i}-${id}`);
@@ -1486,8 +1804,10 @@ function qRecalcPortions(id) {
     const cur = parseInt(inp && inp.value) || 0;
     if (!cur) { el.textContent = ''; el.className = 'q-por'; return; }
 
-    const prev = qPrevCounterVal(q, d, list);
-    if (prev === null) { el.textContent = 'нов.'; el.className = 'q-por'; unknown++; return; }
+    // Нет предыдущего показания (снимаем впервые) — считаем от нуля,
+    // порции равны самому счётчику.
+    const info = qPrevCounterInfo(q, d, list);
+    const prev = info ? info.value : 0;
 
     const delta = cur - prev;
     total += delta;
@@ -1496,7 +1816,7 @@ function qRecalcPortions(id) {
   });
 
   const tot = document.getElementById('qp-tot-' + id);
-  if (tot) tot.textContent = total + (unknown ? ' + ?' : '');
+  if (tot) tot.textContent = total;
 }
 
 // ── Порции прямо в форме визита ───────────────────────────────────────────
@@ -1517,7 +1837,11 @@ function vfRecalcPortions() {
   const queue  = qLoad();
   const drinks = window._filteredDrinks || [];
 
-  let total = 0, unknown = 0;
+  // Килограммы здесь намеренно НЕ считаем и не показываем — торговый
+  // вводит остатки вслепую, не видя расчёт, иначе легко подогнать цифру
+  // под то, что уже увидел. Расчётные продажи появляются позже, во
+  // вкладке «Отправка», когда остатки уже сохранены и не редактируются.
+  let total = 0;
   drinks.forEach((d, i) => {
     const el  = document.getElementById('dp-' + i);
     const inp = document.getElementById('drink-' + i);
@@ -1525,8 +1849,9 @@ function vfRecalcPortions() {
     const cur = parseInt(inp && inp.value) || 0;
     if (!cur || !client) { el.textContent = ''; el.className = 'q-por'; return; }
 
-    const prev = qPrevCounterVal(pseudo, d, queue);
-    if (prev === null) { el.textContent = 'нов.'; el.className = 'q-por'; unknown++; return; }
+    // Нет предыдущего показания — считаем от нуля, порции равны счётчику
+    const info = qPrevCounterInfo(pseudo, d, queue);
+    const prev = info ? info.value : 0;
 
     const delta = cur - prev;
     total += delta;
@@ -1535,12 +1860,46 @@ function vfRecalcPortions() {
   });
 
   const tot = document.getElementById('dp-total');
-  if (tot) tot.textContent = drinks.length ? (total + (unknown ? ' + ?' : '')) : '—';
+  if (tot) tot.textContent = drinks.length ? total : '—';
 }
 
 function qLbl(k) {
   return { kofe:'Кофе', mol:'Молоко', vis:'Виски', shok:'Шоколад', moroz:'Мороженое' }[k] || k;
 }
+// ══ КАЛЬКУЛЯТОР В ПОЛЕ ВВОДА ═══════════════════════════════════════════════
+// Позволяет вводить не только готовое число, но и выражение вроде
+// «5000-1200-800» — удобно для отсрочки, когда нужно вычесть несколько
+// платежей из общего долга, не считая в уме и не переключаясь в другое
+// приложение. Разбирается вручную по белому списку символов — никакой
+// произвольный текст в вычисление не попадёт, даже с виду похожий на код.
+function safeEvalMath(expr) {
+  const clean = String(expr || '').replace(/,/g, '.').replace(/\s+/g, '');
+  if (!clean) return null;
+  if (!/^[0-9+\-*/().]+$/.test(clean)) return null;   // только цифры и знаки
+  try {
+    const result = Function('"use strict"; return (' + clean + ')')();
+    return (typeof result === 'number' && isFinite(result)) ? result : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+// Считает выражение в поле и заменяет его на готовое число.
+// Если строка уже была просто числом — ничего не меняется на вид.
+function evalCalcField(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const val = String(el.value || '').trim();
+  if (!val) return;
+
+  const result = safeEvalMath(val);
+  if (result === null) {
+    showToast('Не удалось посчитать «' + val + '» — проверьте выражение', true);
+    return;
+  }
+  el.value = (Math.round(result * 100) / 100).toFixed(2);
+}
+
 function qEsc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
@@ -1554,14 +1913,54 @@ function qToggle(id) {
 }
 
 // ── Действия ──────────────────────────────────────────────────────────────
-function holdVisit() {
+async function holdVisit() {
   const q = qCollectFromForm();
   if (!q) return;
   const cRows = qCounterRows(q);
   if (!qHasAny(q.ost) && !qHasAny(q.zay) && !cRows.length && !q.gen && !q.eng) {
     showToast('Визит пустой — нечего сохранять', true); return;
   }
+
+  q.hadCounters = cRows.length > 0;
   const list = qLoad();
+
+  // Остатки обязательны, если сняли счётчики — НО не в каждом визите,
+  // если у клиента несколько аппаратов и объезжают их за один день.
+  // Остаток общий на клиента, вводится один раз, а не по разу на каждый
+  // аппарат. Поэтому требуем остатки только если сегодня по этому
+  // клиенту их ещё нигде не вводили.
+  if (q.hadCounters && !qHasAny(q.ost)) {
+    const alreadyToday = list.some(o => o.client === q.client && o.ds === q.ds && qHasAny(o.ost));
+    if (!alreadyToday) {
+      showToast('Сняты счётчики — заполните остатки по товару (хотя бы в одном визите за сегодня)', true);
+      return;
+    }
+  }
+
+  // Проверка подсыпа — сразу здесь, пока торговый ещё у клиента и может
+  // на месте перепроверить показания или остатки. Ограничение: если у
+  // клиента несколько аппаратов и остатки вводятся на последнем, а
+  // предыдущие аппараты этого же дня ещё не сохранены в очередь —
+  // проверка увидит неполные данные и может занизить расчётный расход.
+  // Сознательно оставлено так — важнее увидеть предупреждение сразу,
+  // пока есть возможность действовать, чем позже и точнее.
+  if (qHasAny(q.ost)) {
+    const result = checkPodsyp(q, list);
+    if (result) {
+      await askPodsypAck(result);
+      q.podsypFlags = result.podsypDetails.concat(result.pererashodDetails);
+    }
+  }
+
+  finishHoldVisit(q, list);
+}
+
+function finishHoldVisit(q, list) {
+  // Остатки, введённые при снятии счётчиков, дальше не редактируются —
+  // это и есть та цифра, которую будут сверять при отправке. Заявка
+  // и всё остальное редактируются как обычно.
+  if (qHasAny(q.ost)) q.ostLocked = true;
+
   list.push(q);
   qSave(list);
   showToast('✓ Сохранено. Визитов к отправке: ' + list.length);
@@ -2205,8 +2604,8 @@ function applyRoleRestrictions() {
   }
 
   if (isAdmin()) {
-    // Админ — только просмотр: сводка, дашборд, история, аппараты
-    show(['сводка', 'дашборд', 'история', 'аппараты']);
+    // Админ — только просмотр: сводка, дашборд, история, аппараты, проблемы
+    show(['сводка', 'дашборд', 'история', 'аппараты', 'проблемы']);
     const _perBlock = document.getElementById('dash-period-block');
     if (_perBlock) _perBlock.style.display = 'flex';
     return;
@@ -2394,23 +2793,15 @@ async function cacheRestore() {
     if (!sn || sn.ver !== CACHE_VER) return false;
     if (sn.user !== (CFG.userKey || CFG.name || '')) return false;
 
-    // Торговым — данные не старше суток: им нужны свежие остатки для
-    // визита. Админу и технику — наоборот, кэш живёт сколько угодно
-    // и обновляется только по тапу на лого. Это и есть офлайн-справочник:
-    // открыл без интернета хоть через месяц — данные на месте, актуальные
-    // на момент последнего ручного обновления.
-    if (isAgent() && sn.day !== new Date().toDateString()) return false;   // ВЕРСИЯ ДЛЯ iOS: у admin/tech кэш не устаревает по дню
+    // Новые сутки — тянем свежее
+    if (sn.day !== new Date().toDateString()) return false;
     if (!sn.clientsData || !sn.clientsData.length) return false;
 
     cacheApply(sn);
 
     const t = new Date(sn.at);
-    const daysAgo = Math.floor((Date.now() - sn.at) / 86400000);
     const hh = String(t.getHours()).padStart(2,'0') + ':' + String(t.getMinutes()).padStart(2,'0');
-    const whenLabel = daysAgo > 0
-      ? `${t.getDate()}.${String(t.getMonth()+1).padStart(2,'0')} ${hh}`
-      : hh;
-    setStatus('Данные от ' + whenLabel + ' · обновить — тап по логотипу', false);
+    setStatus('Данные от ' + hh + ' · обновить — тап по логотипу', false);
     setTimeout(() => { const el = document.getElementById('load-status'); if (el) el.style.display='none'; }, 4000);
 
     populateSelects();
@@ -2592,7 +2983,7 @@ async function fetchAllData() {
         id:      String(r[0] || ''),
         serial:  String(r[0] || ''),
         model:   String(r[2] || ''),
-        dateOn:  String(r[3] || ''),
+        dateOn:  fmtDate(r[3]),   // дата установки — нужна для расчёта периода
         dateOff: String(r[4] || ''),
         status:  String(r[5] || ''),
         koef:    r[6] || 0.01,
@@ -3243,25 +3634,6 @@ function buildHistoryTable(visits) {
          block('Продажи',  ПРОДАЖИ, true);
 }
 
-// Переключение режима «по дате визита» / «за период»
-function onDashPeriodModeToggle() {
-  const on = document.getElementById('dash-period-mode').checked;
-  document.getElementById('dash-period-fields').style.display = on ? 'flex' : 'none';
-  document.getElementById('dash-date').disabled = on;
-  document.getElementById('dash-date').style.opacity = on ? '0.4' : '1';
-  if (on) {
-    const fromEl = document.getElementById('dash-period-from');
-    const toEl   = document.getElementById('dash-period-to');
-    if (!toEl.value) {
-      const today = new Date();
-      const weekAgo = new Date(); weekAgo.setDate(today.getDate() - 7);
-      const fmt = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-      fromEl.value = fmt(weekAgo);
-      toEl.value   = fmt(today);
-    }
-  }
-}
-
 async function loadDash() {
   const client = document.getElementById('dash-client').value;
   if (!client) { showToast('Выберите клиента', true); return; }
@@ -3293,25 +3665,9 @@ async function loadDash() {
       myVisits = myVisits.filter(r => !TECH_NAMES.includes(String(r[2]||'').trim().toLowerCase()));
     }
 
-    const periodMode = document.getElementById('dash-period-mode')?.checked;
     let targetVisit=null, prevVisit=null;
 
-    if (periodMode) {
-      // Режим «за период»: targetVisit — последний визит ВНУТРИ диапазона (конец),
-      // prevVisit — последний визит ДО начала диапазона (стартовая точка для разницы счётчиков)
-      const fromRaw = document.getElementById('dash-period-from')?.value || '';
-      const toRaw   = document.getElementById('dash-period-to')?.value   || '';
-      const toDashDate = iso => { if(!iso) return ''; const [y,m,d]=iso.split('-'); return `${d}.${m}.${y}`; };
-      const fromDate = toDashDate(fromRaw);
-      const toDate   = toDashDate(toRaw);
-
-      const inRange = myVisits.filter(r => {
-        const d = dKey(fmtDate(r[1]));
-        return (!fromDate || d >= dKey(fromDate)) && (!toDate || d <= dKey(toDate));
-      });
-      targetVisit = inRange[0] || null; // myVisits отсортирован новые→старые, значит первый внутри диапазона — самый свежий
-      prevVisit   = fromDate ? (myVisits.find(r => dKey(fmtDate(r[1])) < dKey(fromDate)) || null) : null;
-    } else if (dateInput) {
+    if (dateInput) {
       targetVisit = myVisits.find(r => fmtDate(r[1]) === dateInput) || null;
       prevVisit   = myVisits.find(r => dKey(fmtDate(r[1])) < dKey(dateInput)) || null;
     } else {
@@ -3470,7 +3826,7 @@ async function loadDash() {
     ${targetVisit ? `
     <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:10px 16px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px">
       <div style="font-family:var(--font-head);font-size:12px;color:var(--accent);letter-spacing:.05em">
-        ${periodMode ? `ЗА ПЕРИОД ${prevVisit?fmtDate(prevVisit[1]):'—'} → ${fmtDate(targetVisit[1])}` : (dateInput?'ВИЗИТ':'ПОСЛЕДНИЙ ВИЗИТ')} — ${periodMode?'':fmtDate(targetVisit[1])+' · '}${visitMachObj?visitMachObj.id+' '+visitMachObj.model:visitMachId}
+        ${dateInput?'ВИЗИТ':'ПОСЛЕДНИЙ ВИЗИТ'} — ${fmtDate(targetVisit[1])+' · '}${visitMachObj?visitMachObj.id+' '+visitMachObj.model:visitMachId}
       </div>
       ${targetVisit[3] ? `<div style="font-size:12px;color:var(--muted)">💬 ${targetVisit[3]}</div>` : ''}
     </div>` : '<div class="empty-state">Визитов пока нет</div>'}
@@ -4135,6 +4491,9 @@ function collectInvoiceRow() {
   }
   const total   = recalcInvoiceTotal();
   const fact    = parseFloat(document.getElementById('inv-fact')?.value)    || 0;
+  // На случай, если выражение осталось непосчитанным (blur не успел
+  // сработать) — считаем ещё раз прямо тут, перед сбором данных
+  evalCalcField('inv-otsr');
   const otsr    = parseFloat(document.getElementById('inv-otsr')?.value)    || 0;
   const service = parseFloat(document.getElementById('inv-service')?.value) || 0;
   const card    = parseFloat(document.getElementById('inv-card')?.value)    || 0;
@@ -4264,7 +4623,7 @@ function showInvoiceReceipt(invoice) {
     printBtn.style.background = 'var(--accent)';
     printBtn.style.color = '#fff';
     printBtn.style.marginBottom = '8px';
-    document.querySelector('.summary-box').insertBefore(printBtn, document.querySelector('.summary-close'));
+    document.querySelector('#summary-modal .summary-box').insertBefore(printBtn, document.querySelector('#summary-modal .summary-close'));
   }
   printBtn.style.display = '';
   printBtn.textContent = '🖨️ Печать';
@@ -4416,7 +4775,6 @@ function escposEncode(invoice, copyLabel) {
     push([0x0A]);
     if (bold) push([ESC, 0x45, 0x00]);
   }
-
   textLine('Ароматна кава');
   textLine('MEGA UG COFFEE', true);
   if (copyLabel) textLine(copyLabel, true);
@@ -4646,7 +5004,6 @@ function _escposBuilder() {
     if (l.length <= free - 1) textLine(l + ' '.repeat(free - l.length) + r);
     else { textLine(l.slice(0, free - 1)); textLine(' '.repeat(WIDTH - r.length) + r); }
   }
-
   return { bytes, push, textLine, pairLine, ESC, GS };
 }
 
@@ -4854,7 +5211,7 @@ function showDayBundle(list, failCount) {
     printBtn.style.background = 'var(--accent)';
     printBtn.style.color = '#fff';
     printBtn.style.marginBottom = '8px';
-    document.querySelector('.summary-box').insertBefore(printBtn, document.querySelector('.summary-close'));
+    document.querySelector('#summary-modal .summary-box').insertBefore(printBtn, document.querySelector('#summary-modal .summary-close'));
   }
   printBtn.style.display = '';
   printBtn.textContent = '🖨️ Друк стрічки';
@@ -4945,7 +5302,13 @@ function qiPrint(id) {
 // ── Печать сводки по порциям для отложенного визита ───────────────────────
 // Считает порции тем же способом, что и экран: разница с прошлым показанием.
 
-function escposPortions(q, rows, total, model) {
+// Чек теперь несёт ДВА блока: порции за период (с прошлого визита —
+// как и раньше) и порции с момента установки аппарата (тот же принцип,
+// что мы обсуждали для дашборда, только теперь прямо на этом же чеке,
+// а не отдельной функцией). Второй блок — это просто сам счётчик как
+// есть, потому что он и есть накопленный итог с установки.
+function escposPortions(p) {
+  const { q, model, periodLabel, rowsPeriod, totalPeriod, installLabel, rowsInstall, totalInstall } = p;
   const bytes = [];
   const push  = arr => arr.forEach(b => bytes.push(b));
   const ESC = 0x1B, GS = 0x1D;
@@ -4971,6 +5334,16 @@ function escposPortions(q, rows, total, model) {
       textLine(' '.repeat(WIDTH - r.length) + r);
     }
   }
+  function section(title, rows, total, period) {
+    textLine('------------------------------');
+    textLine(title, true);
+    textLine('(' + period + ')');
+    rows.forEach(r => {
+      const name = r.name + (r.size ? ' ' + r.size : '');
+      pairLine(name, String(r.porc));
+    });
+    pairLine('Всього:', String(total));
+  }
 
   push([ESC, 0x61, 0x01]);           // центр
   textLine('MEGA UG COFFEE', true);
@@ -4979,24 +5352,12 @@ function escposPortions(q, rows, total, model) {
 
   push([ESC, 0x61, 0x00]);           // влево
   textLine('Клiєнт: ' + q.client);
-  textLine('Дата: ' + q.ds);
   if (q.serial) textLine('Апарат: ' + q.serial);
   if (model)    textLine('Модель: ' + model);
   textLine('Торговий: ' + (CFG.label || CFG.name));
-  textLine('------------------------------');
 
-  rows.forEach(r => {
-    const name = r.name + (r.size ? ' ' + r.size : '');
-    pairLine(name, r.porc === null ? '?' : String(r.porc));
-  });
-
-  textLine('------------------------------');
-  pairLine('ВСЬОГО ПОРЦIЙ:', String(total));
-  if (rows.some(r => r.porc === null)) {
-    textLine('');
-    textLine('? — немає попереднього');
-    textLine('    показника');
-  }
+  section('ЗА ПЕРIОД', rowsPeriod, totalPeriod, periodLabel);
+  section('З МОМЕНТУ ВСТАНОВЛЕННЯ', rowsInstall, totalInstall, installLabel);
 
   push([0x0A, 0x0A, 0x0A]);
   push([GS, 0x56, 0x00]);
@@ -5011,33 +5372,47 @@ function qPrintPortions(id) {
   const q = list.find(x => x.id === id);
   if (!q) return;
 
-  // Порции по каждому напитку
-  const rows = [];
-  let total = 0;
+  // Два параллельных расчёта на одних и тех же введённых показаниях:
+  //  · rowsPeriod  — дельта от предыдущего снятия (нет предыдущего — от нуля)
+  //  · rowsInstall — сам счётчик как есть, это и есть итог с установки
+  const rowsPeriod  = [];
+  const rowsInstall = [];
+  let totalPeriod = 0, totalInstall = 0, periodStart = null;
+
   (q.drinks || []).forEach(d => {
     const cur = parseInt(d.val) || 0;
     if (!cur) return;
-    const prev = qPrevCounterVal(q, d, list);
-    if (prev === null) { rows.push({ name: d.name, size: d.size, porc: null }); return; }
+
+    const info = qPrevCounterInfo(q, d, list);
+    const prev = info ? info.value : 0;
     const delta = cur - prev;
-    total += delta;
-    rows.push({ name: d.name, size: d.size, porc: delta });
+    totalPeriod += delta;
+    rowsPeriod.push({ name: d.name, size: d.size, porc: delta });
+    if (info && info.date && (!periodStart || dKey(info.date) < dKey(periodStart))) {
+      periodStart = info.date;
+    }
+
+    totalInstall += cur;
+    rowsInstall.push({ name: d.name, size: d.size, porc: cur });
   });
 
-  if (!rows.length) { showToast('В визите нет снятых счётчиков', true); return; }
+  if (!rowsPeriod.length) { showToast('В визите нет снятых счётчиков', true); return; }
 
-  // Модель аппарата — из справочника оборудования
-  let model = '';
+  // Модель и дата установки — из справочника оборудования
+  let model = '', dateOn = '';
   const eq = (equipmentData[q.client] || []).find(m => String(m.id).trim() === String(q.serial).trim());
-  if (eq) model = eq.model || '';
+  if (eq) { model = eq.model || ''; dateOn = eq.dateOn || ''; }
 
-  _lastPortionsForPrint = { q, rows, total, model };
-  showPortionsPreview(q, rows, total, model);
+  const periodLabel  = periodStart ? (periodStart + ' - ' + q.ds) : q.ds;
+  const installLabel = dateOn      ? (dateOn      + ' - ' + q.ds) : q.ds;
+
+  _lastPortionsForPrint = { q, model, periodLabel, rowsPeriod, totalPeriod, installLabel, rowsInstall, totalInstall };
+  showPortionsPreview(_lastPortionsForPrint);
 }
 
 // Форма сводки перед печатью — то же, что чек у накладной
-function showPortionsPreview(q, rows, total, model) {
-  const hasUnknown = rows.some(r => r.porc === null);
+function showPortionsPreview(p) {
+  const { q, model, periodLabel, rowsPeriod, totalPeriod, installLabel, rowsInstall, totalInstall } = p;
 
   let html = `<div style="text-align:center;margin-bottom:14px">
     <div style="font-size:13px;color:#888;letter-spacing:.04em">Ароматна кава</div>
@@ -5048,28 +5423,23 @@ function showPortionsPreview(q, rows, total, model) {
 
   const row = (l, v) => `<div class="summary-row"><div class="sl">${l}</div><div class="sv">${v}</div></div>`;
   html += row('Клиент', qEsc(q.client));
-  html += row('Дата', q.ds);
   if (q.serial) html += row('Аппарат', qEsc(q.serial));
   if (model)    html += row('Модель', qEsc(model));
   html += row('Торговый', qEsc(CFG.label || CFG.name));
 
-  html += '<div class="summary-section">Порции по напиткам</div>';
-  rows.forEach(r => {
-    const name = qEsc(r.name) + (r.size ? ' <span style="color:#888">· ' + r.size + ' мл</span>' : '');
-    const val  = r.porc === null
-      ? '<span style="color:#888">нет данных</span>'
-      : `<b>${r.porc}</b>`;
-    html += `<div class="summary-row"><div class="sl">${name}</div><div class="sv">${val}</div></div>`;
-  });
+  const section = (title, period, rows, total) => {
+    let h = `<div class="summary-section">${title} <span style="color:#888;font-weight:400">(${qEsc(period)})</span></div>`;
+    rows.forEach(r => {
+      const name = qEsc(r.name) + (r.size ? ' <span style="color:#888">· ' + r.size + ' мл</span>' : '');
+      h += `<div class="summary-row"><div class="sl">${name}</div><div class="sv"><b>${r.porc}</b></div></div>`;
+    });
+    h += `<div class="summary-row" style="font-size:15px"><div class="sl"><b>Всього</b></div>` +
+         `<div class="sv" style="color:#2C6E49"><b>${total}</b></div></div>`;
+    return h;
+  };
 
-  html += '<div class="summary-section">Итого</div>';
-  html += `<div class="summary-row" style="font-size:16px"><div class="sl"><b>Всего порций</b></div>` +
-          `<div class="sv" style="color:#2C6E49"><b>${total}</b></div></div>`;
-
-  if (hasUnknown) {
-    html += `<div style="font-size:11px;color:#888;margin-top:10px;line-height:1.5">` +
-            `По части напитков нет предыдущего показания — они не вошли в итог.</div>`;
-  }
+  html += section('Порції за період', periodLabel, rowsPeriod, totalPeriod);
+  html += section('Порції з моменту встановлення', installLabel, rowsInstall, totalInstall);
 
   document.getElementById('summary-subtitle').textContent = 'Сводка по порциям';
   document.getElementById('summary-body').innerHTML = html;
@@ -5082,7 +5452,7 @@ function showPortionsPreview(q, rows, total, model) {
     printBtn.style.background = 'var(--accent)';
     printBtn.style.color = '#fff';
     printBtn.style.marginBottom = '8px';
-    document.querySelector('.summary-box').insertBefore(printBtn, document.querySelector('.summary-close'));
+    document.querySelector('#summary-modal .summary-box').insertBefore(printBtn, document.querySelector('#summary-modal .summary-close'));
   }
   printBtn.style.display = '';
   printBtn.textContent = '🖨️ Печать';
@@ -5102,7 +5472,7 @@ async function _doPrintPortions_inner() {
 
   try {
     setPrintStatus('Печать…');
-    const data = escposPortions(p.q, p.rows, p.total, p.model);
+    const data = escposPortions(p);
     const CHUNK = 180;
     for (let i = 0; i < data.length; i += CHUNK) {
       await btWrite(char, data.slice(i, i + CHUNK));
@@ -5208,6 +5578,7 @@ function switchTab(tab, btn) {
   if(tab==='history') renderHistory();
   if(tab==='queue') qRenderAll();
   if(tab==='equip') eqRender();
+  if(tab==='problems') problemsRender();
   if(tab==='sum') sumFillClients();
   if(tab==='addclient'){
     document.getElementById('nc-drinks-list').innerHTML='';drinkRowCount=0;addDrinkRow();
@@ -5269,6 +5640,16 @@ async function doPrintPortions() {
 qUpdateBadge();
 loadConfig();
 </script>
+
+<!-- ПРЕДУПРЕЖДЕНИЕ О ПОДСЫПЕ -->
+<div id="podsyp-modal" class="summary-modal">
+  <div class="summary-box">
+    <div class="summary-logo">MEGA<span>UG</span></div>
+    <div class="summary-subtitle">⚠️ Расхождение с нормой</div>
+    <div id="podsyp-body"></div>
+    <button id="podsyp-ok-btn" class="summary-close" style="background:var(--accent,#f5a623);color:#000">Ок, понятно</button>
+  </div>
+</div>
 
 <!-- СВОДКА НОВОГО КЛИЕНТА -->
 <div id="summary-modal" class="summary-modal">
