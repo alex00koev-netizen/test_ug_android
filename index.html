@@ -1123,7 +1123,17 @@ async function problemsRender(forceReload) {
       const raw = await scriptGet('Подсыпы');
       // Первая строка — заголовки, отбрасываем. Колонка ТП уже вырезана
       // сервером. Остаётся: Дата, Клиент, Торговый, Товар, Подсып, Перерасход
-      _problemsData = (raw || []).slice(1).filter(r => r[0]);
+      //
+      // Дата приходит из Google Таблиц не строкой, а объектом Date —
+      // Sheets сам распознал записанное значение как дату и хранит его
+      // как настоящую дату, а не текст. Apps Script сериализует такую
+      // дату в ISO с UTC-временем (например, «...T21:00:00.000Z»),
+      // и без разбора это выглядит как чужой день и лишнее время.
+      // fmtDate() уже умеет корректно вытаскивать из этого календарную
+      // дату — используем её же, один раз при загрузке, чтобы и сортировка
+      // (dKey ждёт точки, не «T»), и показ работали от одного чистого значения.
+      _problemsData = (raw || []).slice(1).filter(r => r[0])
+        .map(r => { r[0] = fmtDate(r[0]); return r; });
     } catch (e) {
       box.innerHTML = '<div class="q-empty">Не удалось загрузить: ' + qEsc(e.message) + '</div>';
       return;
@@ -1161,17 +1171,24 @@ async function problemsRender(forceReload) {
     const [ds, client, tp, tovar, podsyp, pererashod] = r;
     const isPod = qNum(podsyp) > 0;
     const val = isPod ? qNum(podsyp) : qNum(pererashod);
-    const label = isPod ? 'Подсип' : 'Перерасход';
-    const color = isPod ? 'var(--accent)' : '#A32C1E';
+    const label = isPod ? 'Подсып' : 'Перерасход';
+    // Подсып — красный (перелили лишнего), перерасход — жёлтый
+    const color = isPod ? '#A32C1E' : 'var(--accent)';
+
+    // ds уже нормализован до ДД.ММ.ГГГГ функцией fmtDate при загрузке —
+    // здесь просто переставляем части в формат ГГГГ-ММ-ДД для показа
+    const dm = String(ds).match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+    const dsDisplay = dm ? `${dm[3]}-${dm[2]}-${dm[1]}` : ds;
+
     return `
       <div class="eq-card">
         <div class="eq-head" style="cursor:default">
           <div class="eq-head-main">
             <div class="eq-cl">${qEsc(client)}</div>
-            <div class="eq-sn">${qEsc(ds)} · ${qEsc(tp)} · ${qEsc(tovar)}</div>
+            <div class="eq-sn">${qEsc(dsDisplay)} · ${qEsc(tp)}</div>
           </div>
-          <div style="font-family:var(--font-head);font-size:14px;font-weight:700;color:${color};white-space:nowrap">
-            ${label} ${val.toFixed(1).replace('.', ',')} кг
+          <div style="font-family:var(--font-head);font-size:14px;font-weight:700;color:${color};white-space:nowrap;text-align:right">
+            ${qEsc(tovar)} · ${label} ${val.toFixed(1).replace('.', ',')} кг
           </div>
         </div>
       </div>`;
